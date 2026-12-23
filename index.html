@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0f1117" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>ЛР №1 — Мобильная C++ IDE (Heapsort + Дейкстра)</title>
+  <title>Алгоритмы ЛР 1–3 — Мобильная C++ IDE (Вар. 3)</title>
   <style>
     :root {
       --bg: #0f1117;
@@ -21,6 +21,7 @@
       --success: #2ea043;
       --warning: #e3a018;
       --error: #f85149;
+      --purple: #a371f7;
       --active-bg: rgba(79, 140, 255, 0.14);
       --inspect-ring: rgba(79, 140, 255, 0.55);
       --radius: 12px;
@@ -41,6 +42,7 @@
       --success: #16a34a;
       --warning: #d97706;
       --error: #dc2626;
+      --purple: #7c3aed;
       --active-bg: rgba(37, 99, 235, 0.1);
       --inspect-ring: rgba(37, 99, 235, 0.45);
     }
@@ -58,21 +60,19 @@
     }
 
     .app {
-      max-width: 960px;
+      max-width: 980px;
       margin: 0 auto;
-      padding: env(safe-area-inset-top) 10px calc(132px + env(safe-area-inset-bottom)) 10px;
+      padding: env(safe-area-inset-top) 10px calc(134px + env(safe-area-inset-bottom)) 10px;
     }
-    .app.no-dock {
-      padding-bottom: calc(24px + env(safe-area-inset-bottom));
-    }
+    .app.no-dock { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
 
-    /* Sticky Top Header */
+    /* Sticky Topbar */
     .topbar {
       position: sticky;
       top: 0;
       z-index: 30;
       background: var(--bg);
-      padding: 8px 0 8px;
+      padding: 8px 0;
       border-bottom: 1px solid var(--border);
       margin-bottom: 10px;
     }
@@ -82,40 +82,11 @@
       justify-content: space-between;
       gap: 8px;
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-    .brand h1 {
-      margin: 0;
-      font-size: 15px;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-    .prog-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-family: var(--mono);
-      font-size: 12px;
-      color: var(--muted);
-    }
-    .prog-bar {
-      width: 48px;
-      height: 6px;
-      border-radius: 99px;
-      background: var(--card-2);
-      overflow: hidden;
-      border: 1px solid var(--border);
-    }
-    .prog-fill {
-      height: 100%;
-      background: var(--success);
-      width: 0%;
-      transition: width 0.25s ease;
-    }
+    .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .brand h1 { margin: 0; font-size: 15px; font-weight: 700; white-space: nowrap; }
+    .prog-pill { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+    .prog-bar { width: 46px; height: 6px; border-radius: 99px; background: var(--card-2); overflow: hidden; border: 1px solid var(--border); }
+    .prog-fill { height: 100%; background: var(--success); width: 0%; transition: width 0.25s ease; }
 
     .icon-btn {
       background: var(--card);
@@ -129,42 +100,53 @@
       white-space: nowrap;
     }
     .icon-btn:active { opacity: 0.75; transform: scale(0.97); }
-    .icon-btn.primary {
-      background: var(--primary);
-      color: var(--primary-fg);
-      border-color: var(--primary);
-    }
-    .icon-btn.success {
-      background: var(--success);
-      color: var(--primary-fg);
-      border-color: var(--success);
-    }
+    .icon-btn.primary { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
 
-    /* Tabs */
-    .tabs {
-      display: flex;
+    /* Lab Switcher + Subtabs */
+    .lab-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
       gap: 6px;
-      overflow-x: auto;
-      padding-top: 8px;
-      scrollbar-width: none;
+      margin-top: 8px;
     }
-    .tabs::-webkit-scrollbar { display: none; }
-    .tab-btn {
-      flex: 0 0 auto;
-      padding: 7px 11px;
+    .lab-btn {
+      padding: 7px 6px;
       border-radius: 9px;
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--fg);
       font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .lab-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    .subtabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      margin-top: 7px;
+      scrollbar-width: none;
+    }
+    .subtabs::-webkit-scrollbar { display: none; }
+    .sub-btn {
+      flex: 0 0 auto;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--muted);
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
     }
-    .tab-btn.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: var(--primary-fg);
+    .sub-btn.active {
+      background: var(--fg);
+      color: var(--bg);
+      border-color: var(--fg);
     }
 
     /* Cards */
@@ -183,10 +165,10 @@
       justify-content: space-between;
       gap: 8px;
       font-size: 12px;
+      flex-wrap: wrap;
     }
     .card-body { padding: 10px 12px; }
 
-    /* Step pills */
     .steps-bar {
       display: flex;
       gap: 6px;
@@ -206,15 +188,8 @@
       font-weight: 600;
       cursor: pointer;
     }
-    .step-pill.active {
-      background: var(--primary);
-      color: var(--primary-fg);
-      border-color: var(--primary);
-    }
-    .step-pill.done {
-      border-color: var(--success);
-      color: var(--success);
-    }
+    .step-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .step-pill.done { border-color: var(--success); color: var(--success); }
 
     .goal-bar {
       padding: 7px 12px;
@@ -228,9 +203,8 @@
     }
     .goal-bar b { color: var(--primary); }
 
-    /* Ghost Code Editor */
+    /* Editor */
     .editor-wrap {
-      position: relative;
       padding: 8px 6px;
       font-family: var(--mono);
       font-size: 13px;
@@ -240,350 +214,132 @@
       user-select: none;
       -webkit-user-select: none;
     }
-    .code-row {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      padding: 2px 6px;
-      border-radius: 6px;
-      white-space: pre;
-    }
+    .code-row { display: flex; align-items: flex-start; gap: 8px; padding: 2px 6px; border-radius: 6px; white-space: pre; }
     .code-row.active { background: var(--active-bg); }
     .code-row.inspected { box-shadow: inset 0 0 0 1px var(--inspect-ring); }
-    .ln-num {
-      width: 20px;
-      flex: 0 0 20px;
-      text-align: right;
-      color: var(--muted);
-      opacity: 0.6;
-      font-size: 11px;
-      padding-top: 2px;
-    }
+    .ln-num { width: 20px; flex: 0 0 20px; text-align: right; color: var(--muted); opacity: 0.6; font-size: 11px; padding-top: 2px; }
     .typed { color: var(--code); font-weight: 600; }
     .ghost { opacity: 0.34; }
     .ghost.blind { opacity: 0.06; }
-    .wrong {
-      background: var(--error);
-      color: #fff;
-      border-radius: 3px;
-      padding: 0 2px;
-    }
-    .enter-pill {
-      display: inline-block;
-      margin-left: 6px;
-      padding: 0 6px;
-      border-radius: 4px;
-      background: var(--primary);
-      color: #fff;
-      font-family: var(--sans);
-      font-size: 11px;
-      font-weight: 600;
-    }
-    @keyframes blink {
-      0%, 49% { opacity: 1; }
-      50%, 100% { opacity: 0.15; }
-    }
-    .caret {
-      display: inline-block;
-      width: 2px;
-      height: 1.15em;
-      vertical-align: text-bottom;
-      background: var(--primary);
-      animation: blink 1s infinite;
-      margin-right: -1px;
-    }
+    .wrong { background: var(--error); color: #fff; border-radius: 3px; padding: 0 2px; }
+    .enter-pill { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 4px; background: var(--primary); color: #fff; font-family: var(--sans); font-size: 11px; font-weight: 600; }
+    @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0.15; } }
+    .caret { display: inline-block; width: 2px; height: 1.15em; vertical-align: text-bottom; background: var(--primary); animation: blink 1s infinite; margin-right: -1px; }
 
-    /* Hidden real mobile input (16px prevents iOS Safari zoom!) */
-    #mobileInput {
-      position: fixed;
-      top: -100px;
-      left: 0;
-      width: 1px;
-      height: 1px;
-      opacity: 0;
-      font-size: 16px;
-      border: 0;
-      padding: 0;
-    }
+    #mobileInput { position: fixed; top: -100px; left: 0; width: 1px; height: 1px; opacity: 0; font-size: 16px; border: 0; padding: 0; }
 
-    /* Toast */
-    .toast {
-      display: none;
-      background: var(--warning);
-      color: #111;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 8px 12px;
-      border-radius: 10px;
-      margin-bottom: 10px;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
+    .toast { display: none; background: var(--warning); color: #111; font-size: 12px; font-weight: 700; padding: 8px 12px; border-radius: 10px; margin-bottom: 10px; justify-content: space-between; align-items: center; gap: 8px; }
     .toast.show { display: flex; }
 
-    /* Tutor Cards */
-    .tutor-code {
-      font-family: var(--mono);
-      font-size: 12px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      padding: 7px 10px;
-      border-radius: 8px;
-      overflow-x: auto;
-      white-space: pre;
-      margin-bottom: 8px;
-      color: var(--code);
-    }
-    .tutor-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 8px;
-    }
-    .tutor-box {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 9px 11px;
-    }
-    .tutor-box h3 {
-      margin: 0 0 4px 0;
-      font-size: 12px;
-      font-weight: 700;
-    }
-    .tutor-box p {
-      margin: 0;
-      font-size: 13px;
-      line-height: 1.45;
-    }
+    /* Tutor */
+    .tutor-code { font-family: var(--mono); font-size: 12px; background: var(--bg); border: 1px solid var(--border); padding: 7px 10px; border-radius: 8px; overflow-x: auto; white-space: pre; margin-bottom: 8px; color: var(--code); }
+    .tutor-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    .tutor-box { background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 9px 11px; }
+    .tutor-box h3 { margin: 0 0 4px 0; font-size: 12px; font-weight: 700; }
+    .tutor-box p { margin: 0; font-size: 13px; line-height: 1.45; }
     .c-primary { color: var(--primary); }
     .c-success { color: var(--success); }
     .c-warning { color: var(--warning); }
     .c-error { color: var(--error); }
 
-    /* Console */
-    pre.console {
-      margin: 0;
-      padding: 10px 12px;
-      font-family: var(--mono);
-      font-size: 12px;
-      line-height: 1.5;
-      color: var(--code);
-      overflow-x: auto;
-      white-space: pre-wrap;
-      background: var(--bg);
-    }
+    pre.console { margin: 0; padding: 10px 12px; font-family: var(--mono); font-size: 12px; line-height: 1.5; color: var(--code); overflow-x: auto; white-space: pre-wrap; background: var(--bg); }
 
-    /* Mobile Thumb Dock (Fixed Bottom) */
+    /* Fixed Mobile Thumb Dock */
     .dock {
       position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
+      left: 0; right: 0; bottom: 0;
       z-index: 40;
       background: var(--card);
       border-top: 1px solid var(--border);
       padding: 7px 10px calc(8px + env(safe-area-inset-bottom)) 10px;
       box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.25);
     }
-    .dock-inner {
-      max-width: 960px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-    .sym-row {
-      display: flex;
-      gap: 5px;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
+    .dock-inner { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 7px; }
+    .sym-row { display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; }
     .sym-row::-webkit-scrollbar { display: none; }
-    .sym-btn {
-      flex: 0 0 auto;
-      min-width: 36px;
-      height: 32px;
-      border-radius: 7px;
-      border: 1px solid var(--border);
-      background: var(--card-2);
-      color: var(--fg);
-      font-family: var(--mono);
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
+    .sym-btn { flex: 0 0 auto; min-width: 36px; height: 32px; border-radius: 7px; border: 1px solid var(--border); background: var(--card-2); color: var(--fg); font-family: var(--mono); font-size: 14px; font-weight: 700; cursor: pointer; }
     .sym-btn:active { background: var(--primary); color: #fff; }
-    .action-row {
-      display: grid;
-      grid-template-columns: auto auto 1fr auto;
-      gap: 6px;
-    }
-    .dock-btn {
-      height: 42px;
-      padding: 0 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--card-2);
-      color: var(--fg);
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      white-space: nowrap;
-    }
+    .action-row { display: grid; grid-template-columns: auto auto 1fr auto; gap: 6px; }
+    .dock-btn { height: 42px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--card-2); color: var(--fg); font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap; }
     .dock-btn:active { opacity: 0.8; transform: scale(0.98); }
-    .dock-btn.main {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
-    }
-    .dock-btn.done {
-      background: var(--success);
-      border-color: var(--success);
-      color: #fff;
-    }
+    .dock-btn.main { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .dock-btn.done { background: var(--success); border-color: var(--success); color: #fff; }
 
-    /* Visualizers & Quiz */
-    .viz-controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .btn-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    /* Visualizers & Tables */
+    .btn-group { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     .svg-box { width: 100%; overflow-x: auto; }
-    .svg-box svg { width: 100%; max-width: 560px; display: block; margin: 0 auto; }
-
-    .arr-strip {
-      display: flex;
-      justify-content: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-top: 8px;
-    }
-    .arr-cell {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      font-family: var(--mono);
-    }
-    .arr-box {
-      width: 38px;
-      height: 36px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 700;
-      font-size: 14px;
-    }
+    .svg-box svg { width: 100%; max-width: 580px; display: block; margin: 0 auto; }
+    .arr-strip { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .arr-cell { display: flex; flex-direction: column; align-items: center; font-family: var(--mono); }
+    .arr-box { width: 38px; height: 36px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; }
     .arr-idx { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
-    table.d-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-family: var(--mono);
-      font-size: 12px;
-      margin-top: 8px;
-    }
-    table.d-table th, table.d-table td {
-      padding: 6px 8px;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
-    }
+    table.d-table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 12px; margin-top: 8px; }
+    table.d-table th, table.d-table td { padding: 5px 7px; border-bottom: 1px solid var(--border); text-align: left; }
     table.d-table th { color: var(--muted); }
 
-    .quiz-card {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 10px;
-    }
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+    .kpi { background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 8px; text-align: center; }
+    .kpi .lbl { font-size: 11px; color: var(--muted); }
+    .kpi .val { font-family: var(--mono); font-size: 13px; font-weight: 700; margin-top: 2px; }
+
+    .range-wrap { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 12px; }
+    .range-wrap input[type="range"] { flex: 1; accent-color: var(--primary); }
+
+    /* Quiz */
+    .quiz-card { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+    .quiz-tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 6px; background: var(--card-2); color: var(--primary); margin-bottom: 6px; }
     .quiz-q { font-weight: 700; font-size: 14px; margin-bottom: 8px; }
-    .quiz-opt {
-      display: block;
-      width: 100%;
-      text-align: left;
-      padding: 10px 11px;
-      margin-bottom: 6px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--fg);
-      font-size: 13px;
-      cursor: pointer;
-    }
+    .quiz-opt { display: block; width: 100%; text-align: left; padding: 10px 11px; margin-bottom: 6px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--fg); font-size: 13px; cursor: pointer; }
     .quiz-opt.correct { background: var(--success); border-color: var(--success); color: #fff; font-weight: 700; }
     .quiz-opt.wrong { background: var(--error); border-color: var(--error); color: #fff; }
     .quiz-opt.dim { opacity: 0.5; }
-    .quiz-exp {
-      margin-top: 8px;
-      padding: 8px 10px;
-      border-radius: 8px;
-      background: var(--card-2);
-      font-size: 12px;
-      line-height: 1.45;
-    }
+    .quiz-exp { margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: var(--card-2); font-size: 12px; line-height: 1.45; }
 
     .hidden { display: none !important; }
-
-    /* Desktop side-by-side layout */
     @media (min-width: 820px) {
-      .ide-split {
-        display: grid;
-        grid-template-columns: 7fr 5fr;
-        gap: 12px;
-        align-items: start;
-      }
+      .ide-split { display: grid; grid-template-columns: 7fr 5fr; gap: 12px; align-items: start; }
       .app { padding-bottom: 118px; }
     }
   </style>
 </head>
 <body>
-  <!-- Hidden native input for iOS/Android soft keyboards -->
   <input id="mobileInput" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" aria-label="Ввод кода C++" />
 
   <div id="appWrap" class="app">
-    <!-- TOP BAR -->
     <header class="topbar">
       <div class="topbar-row">
         <div class="brand">
-          <h1>ЛР1 C++ IDE</h1>
+          <h1>Алгосы ЛР 1–3 (Вар. 3)</h1>
           <div class="prog-pill">
             <div class="prog-bar"><div id="progFill" class="prog-fill"></div></div>
             <span id="progText">0%</span>
           </div>
         </div>
         <div class="btn-group">
-          <button id="blindBtn" class="icon-btn" title="Переключить подсказки">👁 Подсказка</button>
-          <button id="themeBtn" class="icon-btn" title="Светлая/тёмная тема">☀️</button>
+          <button id="blindBtn" class="icon-btn">👁 Подсказка</button>
+          <button id="themeBtn" class="icon-btn">☀️</button>
         </div>
       </div>
 
-      <nav class="tabs">
-        <button class="tab-btn active" data-tab="heapsort">1. heapsort.cpp</button>
-        <button class="tab-btn" data-tab="dijkstra">2. dijkstra.cpp</button>
-        <button class="tab-btn" data-tab="heapviz">🌳 Куча</button>
-        <button class="tab-btn" data-tab="graphviz">🗺 Дейкстра</button>
-        <button class="tab-btn" data-tab="quiz">🎓 Защита</button>
-      </nav>
+      <!-- Top-Level Lab Switcher -->
+      <div class="lab-row">
+        <button class="lab-btn active" data-lab="lr1">ЛР 1</button>
+        <button class="lab-btn" data-lab="lr2">ЛР 2</button>
+        <button class="lab-btn" data-lab="lr3">ЛР 3</button>
+        <button class="lab-btn" data-lab="quiz">🎓 Защита</button>
+      </div>
+
+      <!-- Context Subtabs for Selected Lab -->
+      <nav id="subtabs" class="subtabs"></nav>
     </header>
 
-    <!-- LAYOUT WARNING TOAST -->
     <div id="layoutToast" class="toast">
       <span>⌨️ Переключи клавиатуру на EN (английскую)!</span>
       <button class="icon-btn" onclick="document.getElementById('layoutToast').classList.remove('show')">Ок</button>
     </div>
 
-    <!-- ==================== TABS 1 & 2: MOBILE GHOST IDE ==================== -->
+    <!-- ==================== SHARED GHOST-TEXT C++ IDE ==================== -->
     <main id="ideView">
       <div class="card">
         <div id="stepsBar" class="steps-bar"></div>
@@ -594,7 +350,6 @@
       </div>
 
       <div class="ide-split">
-        <!-- LEFT COLUMN: Editor + Console -->
         <div>
           <div class="card">
             <div class="card-head">
@@ -607,7 +362,6 @@
                 <button id="copyCppBtn" class="icon-btn" style="padding:4px 8px;">📋 .cpp</button>
               </div>
             </div>
-
             <div id="editorSurface" class="editor-wrap" tabindex="0"></div>
           </div>
 
@@ -616,11 +370,10 @@
               <span style="font-family:var(--mono);font-weight:700;">Консоль проверки</span>
               <button id="runBtn" class="icon-btn primary" style="padding:4px 10px;">▶ Запустить</button>
             </div>
-            <pre id="consoleOut" class="console">Жми «▶ Запустить», чтобы посмотреть вывод программы на тестах ЛР1.</pre>
+            <pre id="consoleOut" class="console">Жми «▶ Запустить», чтобы прогнать алгоритм на данных твоего Варианта 3.</pre>
           </div>
         </div>
 
-        <!-- RIGHT / BELOW COLUMN: Live Line Tutor -->
         <div>
           <div class="card">
             <div class="card-head">
@@ -635,7 +388,7 @@
                   <p id="tutorCpp"></p>
                 </div>
                 <div class="tutor-box">
-                  <h3 class="c-success">🧠 Теория ЛР1</h3>
+                  <h3 class="c-success">🧠 Теория лабы</h3>
                   <p id="tutorTheory"></p>
                 </div>
                 <div class="tutor-box">
@@ -647,26 +400,26 @@
           </div>
 
           <div class="card">
-            <div class="card-head"><span style="font-weight:700;">⚡ Главное по этому файлу</span></div>
+            <div class="card-head"><span style="font-weight:700;">⚡ Шпаргалка по этой лабе</span></div>
             <div id="cheatBox" class="card-body" style="font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:6px;"></div>
           </div>
         </div>
       </div>
     </main>
 
-    <!-- ==================== TAB 3: HEAPSORT VISUALIZER ==================== -->
+    <!-- ==================== VIZ 1: HEAPSORT ==================== -->
     <section id="heapvizView" class="hidden">
       <div class="card">
-        <div class="card-head viz-controls">
+        <div class="card-head">
           <div class="btn-group">
             <button id="hPrev" class="icon-btn">◀</button>
             <button id="hNext" class="icon-btn primary">Шаг ▶</button>
             <button id="hAuto" class="icon-btn">▶ Авто</button>
             <button id="hReset" class="icon-btn">↺</button>
           </div>
-          <div style="display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:12px;">
-            <span id="hPhase" style="color:var(--primary);font-weight:700;">Старт</span>
-            <span id="hCount" style="color:var(--muted);">1/1</span>
+          <div style="font-family:var(--mono);font-size:12px;">
+            <span id="hPhase" class="c-primary" style="font-weight:700;">Старт</span>
+            <span id="hCount" style="color:var(--muted);margin-left:6px;">1/1</span>
           </div>
         </div>
         <div class="card-body">
@@ -678,10 +431,10 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 4: DIJKSTRA GRAPH VISUALIZER ==================== -->
+    <!-- ==================== VIZ 2: DIJKSTRA ==================== -->
     <section id="graphvizView" class="hidden">
       <div class="card">
-        <div class="card-head viz-controls">
+        <div class="card-head">
           <div class="btn-group">
             <button id="dPrev" class="icon-btn">◀</button>
             <button id="dNext" class="icon-btn primary">Шаг ▶</button>
@@ -701,13 +454,85 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 5: DEFENSE BLITZ QUIZ ==================== -->
+    <!-- ==================== VIZ 3: LR2 EULER ODE ==================== -->
+    <section id="eulervizView" class="hidden">
+      <div class="card">
+        <div class="card-head">
+          <span style="font-weight:700;">ЛР2: y' = sin(x) - y, y(0)=0, x ∈ [0, 2]</span>
+          <div class="btn-group">
+            <button class="icon-btn euler-h-btn" data-h="0.4">h=0.4</button>
+            <button class="icon-btn primary euler-h-btn" data-h="0.2">h=0.2</button>
+            <button class="icon-btn euler-h-btn" data-h="0.1">h=0.1</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="kpi-grid">
+            <div class="kpi"><div class="lbl">Шагов N</div><div id="eKpiN" class="val">10</div></div>
+            <div class="kpi"><div class="lbl">Обычный Эйлер err</div><div id="eKpiStd" class="val c-error">—</div></div>
+            <div class="kpi"><div class="lbl">Модиф. Эйлер err</div><div id="eKpiMod" class="val c-success">—</div></div>
+          </div>
+          <div class="svg-box"><svg id="eSvg" viewBox="0 0 560 240"></svg></div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;font-size:12px;color:var(--muted);margin:6px 0 10px;">
+            <span><b style="color:var(--success);">━━</b> Точное решение</span>
+            <span><b style="color:var(--primary);">●━</b> Модиф. Эйлер O(h²)</span>
+            <span><b style="color:var(--error);">┄┄</b> Обычный Эйлер O(h)</span>
+          </div>
+          <div class="tutor-box">
+            <h3 class="c-primary">💡 Главная мысль для защиты ЛР2</h3>
+            <p id="eExplain" style="font-size:12px;">Переключай шаг h (0.4 → 0.2 → 0.1): при уменьшении h в 2 раза ошибка обычного Эйлера падает в 2 раза (O(h)), а модифицированного — сразу в <b>4 раза (O(h²))</b>!</p>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="d-table">
+              <thead><tr><th>n</th><th>x_n</th><th>y_модиф</th><th>y_точн</th><th>|err|</th></tr></thead>
+              <tbody id="eTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIZ 4: LR3 OPTIMAL CONTROL ==================== -->
+    <section id="optvizView" class="hidden">
+      <div class="card">
+        <div class="card-head">
+          <span style="font-weight:700;">ЛР3: Градиентный спуск x₁'=x₂, x₂'=u</span>
+          <div class="btn-group">
+            <button id="oPlay" class="icon-btn primary">▶ Анимация</button>
+            <button id="oReset" class="icon-btn">↺</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="range-wrap">
+            <span>Итерация:</span>
+            <input id="oSlider" type="range" min="0" max="10" value="10" />
+            <span id="oIterVal" style="font-family:var(--mono);font-weight:700;min-width:48px;text-align:right;">0</span>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi"><div class="lbl">Время T*</div><div id="oKpiT" class="val c-primary">—</div></div>
+            <div class="kpi"><div class="lbl">Финиш x(T)</div><div id="oKpiX" class="val c-success">—</div></div>
+            <div class="kpi"><div class="lbl">Невязка</div><div id="oKpiErr" class="val c-warning">—</div></div>
+          </div>
+          <div class="svg-box"><svg id="oSvg" viewBox="0 0 560 280"></svg></div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;font-size:12px;color:var(--muted);margin:6px 0 10px;">
+            <span><b style="color:var(--warning);">━━</b> Управление u(t) ∈ [-1, 1]</span>
+            <span><b style="color:var(--success);">━━</b> Координата x₁(t) → 1</span>
+            <span><b style="color:var(--primary);">━━</b> Скорость x₂(t) → 0</span>
+          </div>
+          <div class="tutor-box">
+            <h3 class="c-warning">💡 Что происходит на графике (на пальцах)</h3>
+            <p style="font-size:12px;">Двигай ползунок от 0 к концу: сначала управление u(t) нулевое (точка стоит на месте). Градиентный спуск сам находит <b>релейный закон «газ в пол +1 до середины → тормоз в пол -1 до полной остановки»</b>, выходя ровно в (x₁=1, x₂=0) за оптимальное время <b>T* ≈ 2.0</b>!</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DEFENSE BLITZ QUIZ (ALL 3 LABS) ==================== -->
     <section id="quizView" class="hidden">
       <div class="card">
         <div class="card-head">
-          <span style="font-weight:700;">Блиц-защита ЛР №1 (6 вопросов)</span>
-          <div class="btn-group" style="align-items:center;">
-            <span id="qScore" style="font-family:var(--mono);font-weight:700;color:var(--success);">0 / 6</span>
+          <span style="font-weight:700;">Блиц-защита ЛР 1–3 (14 вопросов)</span>
+          <div class="btn-group">
+            <span id="qScore" style="font-family:var(--mono);font-weight:700;color:var(--success);">0 / 14</span>
             <button id="qReset" class="icon-btn" style="padding:3px 8px;">↺</button>
           </div>
         </div>
@@ -716,14 +541,14 @@
     </section>
   </div>
 
-  <!-- ==================== STICKY MOBILE THUMB DOCK ==================== -->
+  <!-- FIXED MOBILE THUMB DOCK -->
   <div id="thumbDock" class="dock">
     <div class="dock-inner">
       <div id="symRow" class="sym-row"></div>
       <div class="action-row">
-        <button id="kbdBtn" class="dock-btn" title="Открыть клавиатуру телефона">⌨️</button>
-        <button id="bsBtn" class="dock-btn" title="Стереть символ">⌫</button>
-        <button id="wordBtn" class="dock-btn main">⚡ Слово (Tab)</button>
+        <button id="kbdBtn" class="dock-btn" title="Клавиатура">⌨️</button>
+        <button id="bsBtn" class="dock-btn" title="Стереть">⌫</button>
+        <button id="wordBtn" class="dock-btn main">⚡ Слово</button>
         <button id="enterBtn" class="dock-btn">↵ Enter</button>
       </div>
     </div>
@@ -731,206 +556,263 @@
 
   <script>
     // =========================================================================
-    // DATA: HEAPSORT & DIJKSTRA
+    // LAB STRUCTURE & MODULES (LR1, LR2, LR3)
     // =========================================================================
+    const LAB_SUBTABS = {
+      lr1: [
+        { id: 'heapsort', label: '1. heapsort.cpp', type: 'ide' },
+        { id: 'dijkstra', label: '2. dijkstra.cpp', type: 'ide' },
+        { id: 'heapviz', label: '🌳 Куча', type: 'viz' },
+        { id: 'graphviz', label: '🗺 Дейкстра', type: 'viz' }
+      ],
+      lr2: [
+        { id: 'euler', label: '1. euler.cpp', type: 'ide' },
+        { id: 'eulerviz', label: '📈 График ОДУ', type: 'viz' }
+      ],
+      lr3: [
+        { id: 'optimal', label: '1. optimal.cpp', type: 'ide' },
+        { id: 'optviz', label: '🚀 Траектория u(t)', type: 'viz' }
+      ],
+      quiz: [
+        { id: 'q_all', label: 'Все (14)', type: 'quiz', filter: 'all' },
+        { id: 'q_lr1', label: 'ЛР 1 (6)', type: 'quiz', filter: 'lr1' },
+        { id: 'q_lr2', label: 'ЛР 2 (4)', type: 'quiz', filter: 'lr2' },
+        { id: 'q_lr3', label: 'ЛР 3 (4)', type: 'quiz', filter: 'lr3' }
+      ]
+    };
+
     const MODULES = {
       heapsort: {
-        fileName: 'heapsort.cpp',
+        lab: 'lr1', fileName: 'lr1_heapsort.cpp',
         cheat: [
-          '• <b>vector&lt;double&gt;&amp; A</b> — знак <code>&amp;</code> передаёт массив по ссылке, чтобы сортировать оригинал, а не копию.',
-          '• <b>Индексы в куче (с 0):</b> левый ребёнок = <code>2*i + 1</code>, правый = <code>2*i + 2</code>.',
-          '• <b>Сложность:</b> построение <code>O(n)</code>, сортировка <code>O(n log n)</code>, итог всегда <code>O(n log n)</code>. Память <code>O(1)</code>.',
-          '• <b>Неустойчивая:</b> из-за дальних <code>swap</code> порядок равных элементов может поменяться.'
+          '• <b>vector&lt;double&gt;&amp; A</b> — ссылка <code>&amp;</code> сортирует оригинал без копирования.',
+          '• <b>Индексы в куче (с 0):</b> левый ребёнок = <code>2*i+1</code>, правый = <code>2*i+2</code>.',
+          '• <b>Сложность:</b> построение <code>O(n)</code>, сортировка <code>O(n log n)</code>, память <code>O(1)</code>.',
+          '• <b>Неустойчивая:</b> дальние <code>swap</code> могут менять порядок равных элементов.'
         ],
         steps: [
           {
-            title: '1. Заголовки',
-            goal: 'Подключаем cout, vector и swap.',
+            title: '1. Заголовки', goal: 'Подключаем cout, vector и swap.',
             lines: [
-              { code: '#include <iostream>', cpp: 'Подключает стандартный ввод/вывод (cout, cin).', theory: 'Нужно, чтобы печатать исходный и отсортированный массив.', defense: 'Что такое #include? — Препроцессор вставляет объявления библиотеки до компиляции.' },
-              { code: '#include <vector>', cpp: 'Подключает std::vector — динамический массив, который сам знает свой .size() и сам освобождает память.', theory: 'Удобен для замеров времени на N = 1000..100000 в ЛР1.', defense: 'Чем vector лучше arr[]? — Знает размер, сам управляет памятью, не разваливается при передаче в функции.' },
-              { code: '#include <algorithm>', cpp: 'Подключает стандартные алгоритмы, нам нужна функция swap(a, b).', theory: 'Меняем родителя с ребёнком и корень A[0] с концом кучи A[m].', defense: 'Сложность swap? — O(1).' },
-              { code: 'using namespace std;', cpp: 'Открывает пространство имён std, чтобы писать vector и cout без префикса std::.', theory: 'Делает учебный код короче и читабельнее.', defense: 'Зачем namespace std? — Чтобы не было конфликтов имён между разными библиотеками.' }
+              { code: '#include <iostream>', cpp: 'Подключает ввод/вывод (cout, cin).', theory: 'Печатаем массив до и после сортировки.', defense: 'Что делает #include? — Подставляет объявления библиотеки до компиляции.' },
+              { code: '#include <vector>', cpp: 'Умный динамический массив std::vector — знает свой .size() и сам чистит память.', theory: 'Удобно прогонять на N = 1000..100000.', defense: 'Чем лучше C-массива arr[]? — Знает размер и не утекает память.' },
+              { code: '#include <algorithm>', cpp: 'Даёт функцию std::swap(a, b).', theory: 'Меняем родителя с ребёнком и A[0] с A[m].', defense: 'Сложность swap? — O(1).' },
+              { code: 'using namespace std;', cpp: 'Открывает пространство имён std.', theory: 'Пишем vector вместо std::vector.', defense: 'Зачем namespace? — Изолирует имена от конфликтов.' }
             ]
           },
           {
-            title: '2. sift (выбор ребёнка)',
-            goal: 'Ищем левого ребёнка и выбираем большего из двух детей.',
+            title: '2. sift (просеивание)', goal: 'Выбираем большего ребёнка и спускаем элемент вниз, пока не починим max-кучу.',
             lines: [
-              { code: 'void sift(vector<double>& A, int i, int m) {', cpp: 'void — ничего не возвращает. Знак & передаёт вектор ПО ССЫЛКЕ (меняем оригинал без копирования!). i — стартовый узел, m — правая граница кучи.', theory: 'Чинит свойство max-heap вниз от i до m.', defense: 'Что будет без &? — Передастся копия, исходный массив НЕ отсортируется!' },
-              { code: '    int j = i;', cpp: 'j — текущий индекс родителя, которого просеиваем вниз.', theory: 'Начинаем с вершины i.', defense: 'Зачем j? — Хранит текущую позицию опускаемого элемента.' },
-              { code: '    int k = 2 * i + 1;', cpp: 'Формула индекса левого ребёнка в массиве с 0-индексацией (правый — 2*i + 2).', theory: 'Дерево лежит прямо в плоском массиве без указателей Node* → память O(1).', defense: 'Откуда 2*i + 1? — У корня 0 дети 1 и 2, у узла 1 дети 3 и 4, у 2 — 5 и 6.' },
-              { code: '    while (k <= m) {', cpp: 'Пока левый ребёнок k не вышел за границу кучи m (значит у j ещё есть дети).', theory: 'Высота дерева log2(n) → sift работает за O(log n).', defense: 'Почему k <= m, а не k < n? — Хвост после m уже отсортирован, его нельзя трогать.' },
-              { code: '        if (k < m && A[k] < A[k + 1]) {', cpp: 'Ленивое &&: сначала проверяет k < m (существует ли правый ребёнок k+1), и только потом читает A[k+1] — защита от выхода за границы!', theory: 'Выбираем большего из двух детей, чтобы наверх пошёл максимум.', defense: 'Зачем k < m? — Чтобы не обратиться к A[m+1] из уже отсортированного хвоста.' },
-              { code: '            k++;', cpp: 'Переключаем k на правого (более крупного) ребёнка.', theory: 'Теперь k точно указывает на максимального потомка узла j.', defense: 'На что указывает k после if? — На большего из двух детей.' },
-              { code: '        }', cpp: 'Закрываем if.', theory: 'Дальше сравним родителя A[j] с A[k].', defense: 'Конец выбора ребёнка.' }
+              { code: 'void sift(vector<double>& A, int i, int m) {', cpp: '& — ПЕРЕДАЧА ПО ССЫЛКЕ (меняем сам массив A). i — узел, m — граница кучи.', theory: 'Восстанавливает свойство max-heap вниз от i до m.', defense: 'Что будет без &? — Передастся копия, оригинал не отсортируется!' },
+              { code: '    int j = i, k = 2 * i + 1;', cpp: 'j — текущий родитель, k — индекс его левого ребёнка (правый = 2*i + 2).', theory: 'Дерево уложено прямо в плоский массив без указателей → память O(1).', defense: 'Откуда 2*i + 1? — При нумерации с 0: у 0 дети 1,2; у 1 дети 3,4.' },
+              { code: '    while (k <= m) {', cpp: 'Крутимся, пока у узла j есть хотя бы левый ребёнок внутри кучи m.', theory: 'Максимум итераций = высота дерева log2(n) → O(log n).', defense: 'Почему k <= m, а не k < n? — Хвост после m уже отсортирован!' },
+              { code: '        if (k < m && A[k] < A[k + 1]) k++;', cpp: 'Ленивое &&: сначала проверяет существование правого ребёнка (k < m), затем выбирает большего.', theory: 'Сравниваем родителя именно с максимальным из двух детей.', defense: 'Зачем k < m? — Защита от выхода в отсортированную зону A[m+1].' },
+              { code: '        if (A[j] < A[k]) {', cpp: 'Если родитель меньше большего ребёнка — порядок нарушен.', theory: 'В max-heap родитель обязан быть >= детей.', defense: 'Как сортировать по убыванию? — Поменять < на > (min-heap).' },
+              { code: '            swap(A[j], A[k]); j = k; k = 2 * j + 1;', cpp: 'Меняем местами, двигаем родителя j вниз и пересчитываем его нового левого ребёнка k.', theory: 'Крупный элемент всплывает вверх, мелкий тонет.', defense: 'Почему Heapsort неустойчивая? — Из-за дальних перестановок swap.' },
+              { code: '        } else break;', cpp: 'Если родитель >= обоих детей — досрочно выходим из while.', theory: 'Поддерево уже корректно, дальше идти не нужно.', defense: 'Без break цикл станет бесконечным!' },
+              { code: '    }', cpp: 'Конец while.', theory: 'Сложность sift = O(log n).', defense: 'Один вызов стоит логарифм.' },
+              { code: '}', cpp: 'Конец sift.', theory: 'Кирпичик готов — пишем heap_sort!', defense: 'Дальше шаг 3.' }
             ]
           },
           {
-            title: '3. sift (обмен и спуск)',
-            goal: 'Если ребёнок больше родителя — меняем местами и идём глубже.',
+            title: '3. heap_sort + main', goal: 'Фаза 1: строим кучу O(n). Фаза 2: снимаем максимумы O(n log n).',
             lines: [
-              { code: '        if (A[j] < A[k]) {', cpp: 'Сравниваем родителя A[j] с большим ребёнком A[k].', theory: 'В max-heap родитель обязан быть >= детей. Если меньше — чиним.', defense: 'Как отсортировать по убыванию? — Сделать min-heap (поменять < на >).' },
-              { code: '            swap(A[j], A[k]);', cpp: 'Меняем элементы местами прямо в массиве A.', theory: 'Большой ребёнок всплывает, маленький родитель спускается.', defense: 'Почему Heapsort неустойчивая? — Дальние swap меняют порядок равных элементов.' },
-              { code: '            j = k;', cpp: 'Перемещаем указатель родителя туда, куда спустился элемент.', theory: 'Нужно проверить его уже на следующем уровне дерева.', defense: 'Идём за элементом вниз по ветке.' },
-              { code: '            k = 2 * j + 1;', cpp: 'Считаем нового левого ребёнка для нового j.', theory: 'Если новый k > m, цикл while завершится.', defense: 'Максимум итераций while — высота дерева log2(n).' },
-              { code: '        } else {', cpp: 'Случай, когда родитель A[j] уже >= обоих детей.', theory: 'Свойство кучи восстановлено, глубже лезть не надо.', defense: 'Без break цикл станет бесконечным!' },
-              { code: '            break;', cpp: 'Немедленно выходим из цикла while.', theory: 'Экономим лишние итерации.', defense: 'Выход при восстановлении свойства пирамиды.' },
-              { code: '        }', cpp: 'Конец else.', theory: 'Конец шага.', defense: 'Закрывающая скобка.' },
-              { code: '    }', cpp: 'Конец while.', theory: 'Поддерево от i теперь валидная max-куча.', defense: 'Сложность sift: O(log n).' },
-              { code: '}', cpp: 'Конец функции sift.', theory: 'Теперь за 8 строк напишем саму heap_sort!', defense: 'Готовый кирпичик.' }
-            ]
-          },
-          {
-            title: '4. heap_sort',
-            goal: 'Фаза 1: строим кучу O(n). Фаза 2: вытаскиваем максимумы O(n log n).',
-            lines: [
-              { code: 'void heap_sort(vector<double>& A) {', cpp: 'Принимает вектор по ссылке (&), размер узнаём через A.size().', theory: 'Итоговая сложность всегда O(n log n), даже в худшем случае.', defense: 'Главный плюс перед QuickSort? — Нет деградации до O(n²).' },
-              { code: '    int n = A.size();', cpp: 'Переводим беззнаковый size_t в знаковый int, чтобы в обратном цикле i-- условие i >= 0 не зациклилось навсегда!', theory: 'Классическая ловушка C++ с беззнаковыми типами.', defense: 'Зачем int n? — Беззнаковый size_t после 0 становится огромным числом при вычитании 1.' },
-              { code: '    for (int i = n / 2 - 1; i >= 0; i--) {', cpp: 'Идём от последнего родителя к корню 0. Целочисленное n/2 отбрасывает дробь.', theory: 'У элементов с индексами >= n/2 нет детей (это листья), их просеивать не надо!', defense: 'Сложность первого цикла? — Линейная O(n), а не O(n log n)!' },
-              { code: '        sift(A, i, n - 1);', cpp: 'Просеиваем узел i на всю длину массива до n - 1.', theory: 'После цикла максимум всего массива сидит в A[0].', defense: 'После 1-го цикла массив отсортирован? — Нет, только построена max-куча.' },
-              { code: '    }', cpp: 'Конец фазы 1.', theory: 'Переходим к извлечению максимумов.', defense: 'Фаза 1 = O(n).' },
-              { code: '    for (int m = n - 1; m >= 1; m--) {', cpp: 'm — текущая граница кучи, на каждом шаге сужается на 1.', theory: 'Выполняется n - 1 раз; последний A[0] сам окажется минимумом.', defense: 'Почему до m >= 1? — Один элемент уже отсортирован.' },
-              { code: '        swap(A[0], A[m]);', cpp: 'Перекидываем максимум из корня A[0] в конец кучи A[m].', theory: 'A[m] встал на окончательное место, больше его не трогаем.', defense: 'Что сломалось после swap? — Только корень 0, поддеревья всё ещё кучи.' },
-              { code: '        sift(A, 0, m - 1);', cpp: 'Чиним кучу от корня 0, но только до m - 1!', theory: 'Каждый вызов O(log m) → всего O(n log n).', defense: 'Почему m - 1? — Элемент m уже зафиксирован в отсортированном хвосте.' },
-              { code: '    }', cpp: 'Конец цикла сортировки.', theory: 'Массив полностью отсортирован на месте — память O(1).', defense: 'Итог: O(n log n) время, O(1) память.' },
-              { code: '}', cpp: 'Конец heap_sort.', theory: 'Осталось проверить в main()!', defense: 'Дальше шаг 5.' }
-            ]
-          },
-          {
-            title: '5. main()',
-            goal: 'Задаём тестовый массив, сортируем и выводим.',
-            lines: [
-              { code: 'int main() {', cpp: 'Точка входа C++ программы.', theory: 'Проверяем работу на тестовом массиве.', defense: 'Точка входа.' },
-              { code: '    vector<double> arr = {5, 3, 8, 7, 4, 2, 0, 6, 9, 1};', cpp: 'Инициализация вектора списком в фигурных скобках (C++11).', theory: 'Неотсортированный набор чисел.', defense: 'Почему double? — По заданию вещественные числа.' },
-              { code: '    heap_sort(arr);', cpp: 'Сортирует arr на месте, так как передали по ссылке &.', theory: 'Запускает build-heap + извлечение максимумов.', defense: 'Для таблицы замеров этот вызов оборачивают в chrono.' },
-              { code: '    for (double x : arr) {', cpp: 'Range-based for (C++11): перебирает каждый элемент x по очереди.', theory: 'Печать отсортированного массива.', defense: 'Что значит двоеточие? — Цикл по всем элементам контейнера.' },
-              { code: '        cout << x << " ";', cpp: 'Выводим элемент и пробел.', theory: 'Выведет: 0 1 2 3 4 5 6 7 8 9.', defense: 'Проверка результата.' },
-              { code: '    }', cpp: 'Конец цикла вывода.', theory: 'Перевод строки.', defense: 'Закрывающая скобка.' },
-              { code: '    return 0;', cpp: 'Код 0 — успешное завершение.', theory: 'Heapsort готов! Переходи на вкладку 2. dijkstra.cpp.', defense: 'Успешный выход.' },
-              { code: '}', cpp: 'Конец main().', theory: 'Жми «▶ Запустить» выше, чтобы проверить консоль!', defense: 'Готово!' }
+              { code: 'void heap_sort(vector<double>& A) {', cpp: 'Принимает вектор по ссылке (&).', theory: 'Итог всегда O(n log n) — нет плохого случая O(n²) как у QuickSort!', defense: 'Сложность в худшем случае? — Гарантированно O(n log n).' },
+              { code: '    int n = A.size();', cpp: 'Переводим беззнаковый size_t в знаковый int, иначе цикл i-- при i >= 0 зациклится!', theory: 'Безопасный обратный цикл.', defense: 'Зачем int n? — Беззнаковый size_t никогда не станет < 0.' },
+              { code: '    for (int i = n / 2 - 1; i >= 0; i--) sift(A, i, n - 1);', cpp: 'Идём от последнего родителя к корню 0.', theory: 'Элементы >= n/2 — листья (детей нет). Построение кучи работает за линейное O(n)!', defense: 'Сложность построения кучи? — Линейная O(n), а не O(n log n)!' },
+              { code: '    for (int m = n - 1; m >= 1; m--) {', cpp: 'Сужаем активную кучу справа на 1 каждый шаг.', theory: 'Всего n - 1 извлечений максимума.', defense: 'Почему m >= 1? — Последний A[0] уже на месте.' },
+              { code: '        swap(A[0], A[m]);', cpp: 'Переносим максимум из корня в конец кучи A[m].', theory: 'Элемент A[m] встал на своё окончательное место.', defense: 'Что сломалось после swap? — Только корень 0.' },
+              { code: '        sift(A, 0, m - 1);', cpp: 'Чиним кучу с корня 0 до m - 1 (не трогая отсортированный хвост!).', theory: 'n-1 вызовов по O(log n) = O(n log n).', defense: 'Итоговая память? — O(1), всё на месте.' },
+              { code: '    }', cpp: 'Конец цикла.', theory: 'Массив отсортирован!', defense: 'Закрывающая скобка.' },
+              { code: '}', cpp: 'Конец heap_sort.', theory: 'Теперь проверяем в main().', defense: 'Готово.' },
+              { code: 'int main() {', cpp: 'Точка входа C++.', theory: 'Тестируем на массиве из задания.', defense: 'Точка входа.' },
+              { code: '    vector<double> arr = {5, 3, 8, 7, 4, 2, 0, 6, 9, 1};', cpp: 'Инициализация вектора списком (C++11).', theory: 'Неотсортированный массив.', defense: 'Тестовые данные.' },
+              { code: '    heap_sort(arr);', cpp: 'Сортирует arr на месте.', theory: 'Вызов обеих фаз.', defense: 'Замер времени chrono ставится вокруг этой строки.' },
+              { code: '    for (double x : arr) cout << x << " ";', cpp: 'Range-based for (C++11): печатает все элементы.', theory: 'Выведет: 0 1 2 3 4 5 6 7 8 9.', defense: 'Проверка результата.' },
+              { code: '    return 0;', cpp: 'Успешное завершение.', theory: 'Heapsort готов! Переходи к dijkstra.cpp.', defense: 'Код возврата 0.' },
+              { code: '}', cpp: 'Конец main().', theory: 'Жми «▶ Запустить»!', defense: 'Готово!' }
             ]
           }
         ]
       },
 
       dijkstra: {
-        fileName: 'dijkstra.cpp',
+        lab: 'lr1', fileName: 'lr1_dijkstra.cpp',
         cheat: [
           '• <b>Список смежности:</b> <code>vector&lt;vector&lt;Edge&gt;&gt; adj(n)</code> — память <code>O(V + E)</code>.',
-          '• <b>Релаксация ребра:</b> <code>if (dist[v] + e.weight &lt; dist[e.to])</code> — нашли более короткий путь.',
-          '• <b>2 версии:</b> массив <code>O(V²)</code> (лучше на плотных графах) и <code>priority_queue</code> <code>O((V+E) log V)</code> (быстрее на разреженных).',
-          '• <b>Ограничение:</b> веса рёбер обязаны быть <b>≥ 0</b>! (Иначе нужен Беллман–Форд).'
+          '• <b>Релаксация ребра:</b> <code>if (dist[v] + e.weight &lt; dist[e.to])</code>.',
+          '• <b>Две версии:</b> массив <code>O(V²)</code> (хорош на плотных) vs <code>priority_queue</code> <code>O((V+E) log V)</code> (быстрее на разреженных).',
+          '• <b>Ограничение:</b> веса рёбер обязаны быть <b>≥ 0</b>!'
         ],
         steps: [
           {
-            title: '1. Edge и INF',
-            goal: 'Описываем структуру ребра и бесконечность.',
+            title: '1. Edge + Массив O(V²)', goal: 'Описываем ребро и классический Дейкстра с поиском минимума циклом for.',
             lines: [
-              { code: '#include <iostream>', cpp: 'Вывод результатов в консоль.', theory: 'Печатаем расстояния.', defense: 'Базовый заголовок.' },
-              { code: '#include <vector>', cpp: 'Динамический массив для графа, dist[] и used[].', theory: 'Список смежности занимает O(V + E).', defense: 'Как храним граф? — Списком смежности vector<vector<Edge>>.' },
-              { code: '#include <queue>', cpp: 'Даёт std::priority_queue — готовую бинарную кучу из STL.', theory: 'Ускоряет выбор ближайшей вершины с O(V) до O(log V).', defense: 'Что внутри priority_queue? — Бинарная куча (как в Heapsort!).' },
-              { code: 'using namespace std;', cpp: 'Короткие имена без std::.', theory: 'Удобство записи.', defense: 'Пространство имён.' },
-              { code: 'const long long INF = 1e18;', cpp: '64-битная «бесконечность» 10^18 — оставляет запас, чтобы INF + weight не переполнилось!', theory: 'Стартовое расстояние до всех вершин, кроме start.', defense: 'Почему не LLONG_MAX? — При сложении с весом случится переполнение в минус.' },
-              { code: 'struct Edge {', cpp: 'Структура данных, объединяющая поля ребра (в struct по умолчанию public).', theory: 'Направленное взвешенное ребро.', defense: 'Отличие struct от class? — По умолчанию public вместо private.' },
-              { code: '    int to;', cpp: 'Номер вершины-назначения.', theory: 'Куда ведёт дорога.', defense: 'Поле структуры.' },
-              { code: '    int weight;', cpp: 'Вес (длина) ребра. Обязательно >= 0!', theory: 'При отрицательном весе Дейкстра ошибается.', defense: 'Почему нельзя вес < 0? — Уже закрытая вершина могла бы потом подешеветь.' },
-              { code: '};', cpp: 'Точка с запятой после struct в C++ обязательна!', theory: 'Тип Edge готов.', defense: 'Частая опечатка — забыть ;.' }
+              { code: '#include <iostream>', cpp: 'Поток вывода cout.', theory: 'Печать расстояний.', defense: 'Заголовок.' },
+              { code: '#include <vector>', cpp: 'Динамические массивы для графа и dist[].', theory: 'Список смежности O(V + E).', defense: 'Как храним граф? — Списком смежности.' },
+              { code: '#include <queue>', cpp: 'Очередь с приоритетом priority_queue (бинарная куча STL).', theory: 'Понадобится во 2-й быстрой версии.', defense: 'Что внутри priority_queue? — Бинарная куча.' },
+              { code: 'using namespace std;', cpp: 'Пространство имён std.', theory: 'Короткий синтаксис.', defense: 'Стандартно.' },
+              { code: 'const long long INF = 1e18;', cpp: 'Бесконечность 10^18 — запас от переполнения при INF + weight.', theory: 'Стартовое расстояние до всех вершин.', defense: 'Почему не LLONG_MAX? — При сложении переполнится в минус.' },
+              { code: 'struct Edge { int to; int weight; };', cpp: 'Структура ребра (поля public по умолчанию). Не забудь ; в конце!', theory: 'Куда ведёт ребро и его вес (>= 0).', defense: 'Если weight < 0? — Дейкстра сломается, нужен Беллман–Форд.' },
+              { code: 'vector<long long> dijkstra_array(int n, int start, const vector<vector<Edge>>& adj) {', cpp: 'const & передаёт граф без копирования и без права менять его.', theory: 'Классический Дейкстра сложности O(V²).', defense: 'Зачем const &? — Экономия памяти и защита от правок.' },
+              { code: '    vector<long long> dist(n, INF); vector<bool> used(n, false);', cpp: 'dist заполнен INF, used — флагами false.', theory: 'used[v]=true значит кратчайший путь до v найден окончательно.', defense: 'Память массивов — O(V).' },
+              { code: '    dist[start] = 0;', cpp: 'До старта путь равен 0.', theory: 'С неё начнётся первый шаг.', defense: 'Базовый случай.' },
+              { code: '    for (int iter = 0; iter < n; iter++) {', cpp: 'V итераций — закрываем по одной вершине.', theory: 'V × V = O(V²).', defense: 'Откуда V²? — V раз линейно ищем минимум.' },
+              { code: '        int v = -1;', cpp: 'Кандидат на ближайшую непосещённую вершину.', theory: 'Ищем минимум dist среди used[i] == false.', defense: 'Жадный шаг.' },
+              { code: '        for (int i = 0; i < n; i++) if (!used[i] && (v == -1 || dist[i] < dist[v])) v = i;', cpp: 'Линейный поиск ближайшей незакрытой вершины.', theory: 'Именно этот цикл заменим на кучу ниже!', defense: 'Тип алгоритма? — Жадный (greedy).' },
+              { code: '        if (v == -1 || dist[v] == INF) break;', cpp: 'Если оставшиеся вершины недостижимы — выход.', theory: 'Защита для несвязных графов.', defense: 'У недостижимых останется INF.' },
+              { code: '        used[v] = true;', cpp: 'Фиксируем вершину v навсегда.', theory: 'Благодаря весам >= 0 путь к v уже не уменьшится.', defense: 'Главный инвариант Дейкстры.' },
+              { code: '        for (const auto& e : adj[v]) if (dist[v] + e.weight < dist[e.to]) dist[e.to] = dist[v] + e.weight;', cpp: 'Проходим по соседям v. auto выводит Edge, const & не копирует.', theory: 'РЕЛАКСАЦИЯ РЕБРА: если путь через v короче, обновляем dist[e.to]!', defense: 'Что такое релаксация? — Улучшение оценки расстояния до соседа через текущую вершину.' },
+              { code: '    }', cpp: 'Конец внешнего цикла.', theory: 'Версия O(V²) готова.', defense: 'Закрывающая скобка.' },
+              { code: '    return dist;', cpp: 'Возврат массива расстояний.', theory: 'Дальше — версия на куче!', defense: 'NRVO без копирования.' },
+              { code: '}', cpp: 'Конец dijkstra_array.', theory: 'Переходим к шагу 2!', defense: 'Готово.' }
             ]
           },
           {
-            title: '2. Массив O(V²)',
-            goal: 'Классический Дейкстра: ищем ближайшую вершину обычным циклом for.',
+            title: '2. Куча O((V+E) log V)', goal: 'Ускоряем Дейкстру через priority_queue (min-heap) и ленивое удаление.',
             lines: [
-              { code: 'vector<long long> dijkstra_array(int n, int start, const vector<vector<Edge>>& adj) {', cpp: 'const & передаёт граф быстро по ссылке и запрещает менять его внутри.', theory: 'Базовая версия сложности O(V²).', defense: 'Зачем const &? — Без копирования графа и с защитой от случайных правок.' },
-              { code: '    vector<long long> dist(n, INF);', cpp: 'Создаёт массив из n элементов, заполненный INF.', theory: 'Пока пути не найдены.', defense: 'Инициализация за O(V).' },
-              { code: '    vector<bool> used(n, false);', cpp: 'Флаг: true = вершина уже окончательно закрыта.', theory: 'Каждую вершину обработаем максимум 1 раз.', defense: 'Почему закрытую не трогаем? — Веса >= 0, обходной путь не станет короче.' },
-              { code: '    dist[start] = 0;', cpp: 'Расстояние от старта до самого себя = 0.', theory: 'Первой выберется именно start.', defense: 'Базовый случай.' },
-              { code: '    for (int iter = 0; iter < n; iter++) {', cpp: 'Внешний цикл на V итераций — по одной вершине за шаг.', theory: 'V итераций × V на поиск минимума = O(V²).', defense: 'Откуда квадрат V²? — V раз линейно ищем минимум по всем V вершинам.' },
-              { code: '        int v = -1;', cpp: '-1 значит «кандидат ещё не найден».', theory: 'Ищем ближайшую из непосещённых.', defense: 'Начальное значение.' },
-              { code: '        for (int i = 0; i < n; i++) {', cpp: 'Линейный проход по всем вершинам.', theory: 'Узкое место, которое ускорим кучей на следующем шаге.', defense: 'Работает за O(V).' },
-              { code: '            if (!used[i] && (v == -1 || dist[i] < dist[v])) v = i;', cpp: 'Если i не закрыта И (ещё нет кандидата ИЛИ i ближе, чем v) → запоминаем v = i.', theory: 'Жадный выбор ближайшей вершины.', defense: 'Тип алгоритма? — Жадный (greedy).' },
-              { code: '        }', cpp: 'Конец поиска минимума.', theory: 'Нашли лучшую вершину v.', defense: 'Закрывающая скобка.' },
-              { code: '        if (v == -1 || dist[v] == INF) break;', cpp: 'Если оставшиеся вершины недостижимы — выходим.', theory: 'Корректная работа на несвязных графах.', defense: 'Что будет в несвязном графе? — У недостижимых останется INF.' },
-              { code: '        used[v] = true;', cpp: 'Фиксируем вершину v навсегда.', theory: 'dist[v] теперь точно оптимален.', defense: 'Главный инвариант Дейкстры.' },
-              { code: '        for (const auto& e : adj[v]) {', cpp: 'auto выводит тип Edge, const & не копирует структуру.', theory: 'Смотрим все дороги из v. Всего за алгоритм пройдём по каждому ребру 1 раз → O(E).', defense: 'Суммарная сложность всех рёбер — O(E).' },
-              { code: '            if (dist[v] + e.weight < dist[e.to]) {', cpp: 'Сравниваем новый путь через v со старым dist[e.to].', theory: 'РЕЛАКСАЦИЯ РЕБРА — главное действие алгоритма!', defense: 'Что такое релаксация? — Попытка улучшить расстояние до соседа через текущую вершину.' },
-              { code: '                dist[e.to] = dist[v] + e.weight;', cpp: 'Обновляем кратчайшее расстояние.', theory: 'Здесь же обычно пишут parent[e.to] = v для восстановления пути.', defense: 'Запись лучшего пути.' },
-              { code: '            }', cpp: 'Конец if.', theory: 'Следующее ребро.', defense: 'Закрывающая скобка.' },
-              { code: '        }', cpp: 'Конец обхода соседей.', theory: 'Все соседи v обновлены.', defense: 'Закрывающая скобка.' },
-              { code: '    }', cpp: 'Конец внешнего цикла.', theory: 'Итог: O(V²).', defense: 'Готово.' },
-              { code: '    return dist;', cpp: 'Возвращаем массив расстояний.', theory: 'Переходим к быстрой версии на куче!', defense: 'NRVO в C++ не копирует вектор.' },
-              { code: '}', cpp: 'Конец dijkstra_array.', theory: 'Дальше — priority_queue!', defense: 'Шаг 3.' }
-            ]
-          },
-          {
-            title: '3. Куча O((V+E) log V)',
-            goal: 'Ускоряем Дейкстру с помощью min-heap (priority_queue + greater).',
-            lines: [
-              { code: 'vector<long long> dijkstra_heap(int n, int start, const vector<vector<Edge>>& adj) {', cpp: 'Та же сигнатура для честного сравнения с версией на массиве.', theory: 'Сложность O((V + E) log V) — в разы быстрее на разреженных графах!', defense: 'Когда массив лучше кучи? — На очень плотных графах (E ≈ V²), где V² < V² log V.' },
-              { code: '    vector<long long> dist(n, INF);', cpp: 'Инициализация бесконечностями. Массив used[] даже не нужен!', theory: 'Старт алгоритма.', defense: 'Роль used[] выполнит проверка d > dist[v].' },
-              { code: '    dist[start] = 0;', cpp: 'До старта путь 0.', theory: 'База.', defense: 'Базовый случай.' },
-              { code: '    using P = pair<long long, int>;', cpp: 'Псевдоним P для пары {расстояние, вершина}. Расстояние ПЕРВЫМ, т.к. pair сравнивается по .first!', theory: 'Чтобы куча сортировала именно по расстоянию.', defense: 'Почему расстояние на 1-м месте? — pair сравнивает сначала .first.' },
-              { code: '    priority_queue<P, vector<P>, greater<P>> pq;', cpp: 'По умолчанию priority_queue — MAX-heap. Компаратор greater<P> переворачивает её в MIN-heap!', theory: 'top() = O(1), push()/pop() = O(log V).', defense: 'Зачем greater<P>? — Чтобы pq.top() отдавал МИНИМУМ, а не максимум.' },
-              { code: '    pq.push({0, start});', cpp: 'Кладём старт в min-кучу.', theory: 'Запуск.', defense: 'Вставка O(log V).' },
+              { code: 'vector<long long> dijkstra_heap(int n, int start, const vector<vector<Edge>>& adj) {', cpp: 'Та же сигнатура для сравнения скорости с массивом.', theory: 'Сложность O((V + E) log V) — в разы быстрее на разреженных графах.', defense: 'Когда массив лучше кучи? — На плотных графах (E ≈ V²).' },
+              { code: '    vector<long long> dist(n, INF); dist[start] = 0;', cpp: 'Массив used[] тут даже не нужен!', theory: 'Его роль выполнит проверка d > dist[v].', defense: 'Чище и короче.' },
+              { code: '    using P = pair<long long, int>;', cpp: 'Псевдоним P для пары {расстояние, вершина}. Расстояние ПЕРВЫМ, т.к. pair сравнивает по .first!', theory: 'Куча упорядочивает пары по расстоянию.', defense: 'Почему расстояние первым? — Лексикографическое сравнение pair.' },
+              { code: '    priority_queue<P, vector<P>, greater<P>> pq;', cpp: 'Стандартная priority_queue — MAX-heap. greater<P> переворачивает её в MIN-heap!', theory: 'top() = O(1), push()/pop() = O(log V).', defense: 'Зачем greater<P>? — Чтобы сверху лежал МИНИМУМ, а не максимум.' },
+              { code: '    pq.push({0, start});', cpp: 'Кладём старт в min-кучу.', theory: 'Запуск алгоритма.', defense: 'Вставка O(log V).' },
               { code: '    while (!pq.empty()) {', cpp: 'Работаем, пока очередь не пуста.', theory: 'Не больше E вставок за весь алгоритм.', defense: 'Условие цикла.' },
-              { code: '        auto [d, v] = pq.top();', cpp: 'Structured bindings (C++17): распаковывает пару сразу в d (расстояние) и v (вершина).', theory: 'Достали ближайшую вершину за O(1).', defense: 'Какой стандарт нужен для auto [d, v]? — C++17 (-std=c++17).' },
-              { code: '        pq.pop();', cpp: 'Убираем вершину из кучи (внутри работает sift за O(log V)).', theory: 'Обязательно удалять, иначе бесконечный цикл.', defense: 'Удаление O(log V).' },
-              { code: '        if (d > dist[v]) continue;', cpp: 'Ленивое удаление: если в куче всплыла старая устаревшая запись (уже нашли путь короче), пропускаем её!', theory: 'Критически важно для сохранения сложности O((V+E) log V)!', defense: 'Зачем эта строка? — В priority_queue нет decrease-key, поэтому отбрасываем старые дубликаты.' },
-              { code: '        for (const auto& e : adj[v]) {', cpp: 'Идём по рёбрам из вершины v.', theory: 'Релаксация соседей.', defense: 'Каждое ребро просматривается 1 раз.' },
-              { code: '            if (dist[v] + e.weight < dist[e.to]) {', cpp: 'Условие релаксации.', theory: 'Нашли путь короче!', defense: 'То же условие, что в версии на массиве.' },
-              { code: '                dist[e.to] = dist[v] + e.weight;', cpp: 'Обновляем dist[e.to].', theory: 'Новое лучшее расстояние.', defense: 'Обновление.' },
-              { code: '                pq.push({dist[e.to], e.to});', cpp: 'Кладём свежую пару в кучу (O(log V)).', theory: 'Всего push <= E → O(E log V).', defense: 'Вставка нового пути.' },
+              { code: '        auto [d, v] = pq.top(); pq.pop();', cpp: 'Structured bindings (C++17): распаковывает пару в d и v, затем удаляет с вершины кучи.', theory: 'Достали ближайшую вершину за O(log V).', defense: 'Какой стандарт нужен для auto [d, v]? — C++17.' },
+              { code: '        if (d > dist[v]) continue;', cpp: 'Ленивое удаление: пропускаем устаревшую копию вершины из кучи!', theory: 'Критически важно, чтобы не перебирать рёбра одной вершины много раз.', defense: 'Зачем эта строка? — В priority_queue нет decrease-key, поэтому отбрасываем старые записи.' },
+              { code: '        for (const auto& e : adj[v]) {', cpp: 'Обход всех исходящих рёбер из v.', theory: 'Пробуем релаксировать соседей.', defense: 'Каждое ребро пройдёт ровно 1 раз.' },
+              { code: '            if (dist[v] + e.weight < dist[e.to]) {', cpp: 'Условие релаксации.', theory: 'Нашли более короткий путь!', defense: 'Релаксация ребра.' },
+              { code: '                dist[e.to] = dist[v] + e.weight;', cpp: 'Обновляем dist[e.to].', theory: 'Фиксируем улучшенную оценку.', defense: 'Запись нового минимума.' },
+              { code: '                pq.push({dist[e.to], e.to});', cpp: 'Кладём новую пару в кучу за O(log V).', theory: 'Всего push <= E → O(E log V).', defense: 'Вставка нового пути.' },
               { code: '            }', cpp: 'Конец if.', theory: 'Следующее ребро.', defense: 'Закрывающая скобка.' },
               { code: '        }', cpp: 'Конец цикла по рёбрам.', theory: 'Следующая вершина из кучи.', defense: 'Закрывающая скобка.' },
-              { code: '    }', cpp: 'Конец while.', theory: 'Кратчайшие пути найдены!', defense: 'Итог: O((V + E) log V).' },
-              { code: '    return dist;', cpp: 'Возвращаем результат.', theory: 'Совпадает с dijkstra_array.', defense: 'Готово.' },
-              { code: '}', cpp: 'Конец функции.', theory: 'Переходим к main()!', defense: 'Шаг 4.' }
+              { code: '    }', cpp: 'Конец while.', theory: 'Итог: O((V + E) log V)!', defense: 'Готово!' },
+              { code: '    return dist;', cpp: 'Возвращаем результат.', theory: 'Совпадает с dijkstra_array на 100%.', defense: 'Готово.' },
+              { code: '}', cpp: 'Конец dijkstra_heap.', theory: 'ЛР1 полностью пройдена — жми «▶ Запустить»!', defense: 'Переходи к ЛР 2!' }
+            ]
+          }
+        ]
+      },
+
+      euler: {
+        lab: 'lr2', fileName: 'lr2_modified_euler.cpp',
+        cheat: [
+          '• <b>Твой Вариант 3:</b> ОДУ <code>y\' = sin(x) - y</code>, <code>y(0) = 0</code> на отрезке <code>[0, 2]</code>, базовый шаг <code>h = 0.2</code>.',
+          '• <b>Точное решение:</b> <code>y(x) = 0.5 * (sin(x) - cos(x) + exp(-x))</code> (решено методом вариации постоянной).',
+          '• <b>Идея модиф. Эйлера (RK2 / метод средней точки):</b> делаем пробный <b>полушаг</b> в середину <code>(x + h/2, y + h/2 * k1)</code>, считаем там наклон <code>k2</code> и шагаем <code>y += h * k2</code>.',
+          '• <b>Точность и скорость:</b> порядок точности <b>O(h²)</b> (в 2 раза меньше h → в <b>4 раза</b> меньше ошибка!), время <b>O(N)</b>, память <b>O(1)</b>.'
+        ],
+        steps: [
+          {
+            title: '1. Правая часть и точное y(x)', goal: 'Задаём уравнение Варианта 3: y\' = sin(x) - y и его аналитическое решение.',
+            lines: [
+              { code: '#include <iostream>', cpp: 'Вывод таблицы значений и ошибок.', theory: 'Печатаем n, x_n, y_num, y_exact, |err|.', defense: 'Заголовок вывода.' },
+              { code: '#include <cmath>', cpp: 'Подключает математические функции C++: sin(), cos(), exp(), fabs(), round().', theory: 'Нужны для правой части sin(x) - y и точного решения exp(-x).', defense: 'Откуда берутся sin и exp? — Из стандартной библиотеки <cmath>.' },
+              { code: '#include <vector>', cpp: 'Для хранения таблицы результатов по всем шагам.', theory: 'Сам алгоритм без сохранения таблицы тратит O(1) памяти.', defense: 'Динамический массив.' },
+              { code: 'using namespace std;', cpp: 'Короткий синтаксис без std::.', theory: 'Удобство записи.', defense: 'Стандартно.' },
+              { code: 'double f(double x, double y) {', cpp: 'Функция возвращает double (64-битное число с плавающей точкой, ~15 значащих цифр — в отличие от float с 7 цифрами).', theory: 'Правая часть ОДУ y\' = f(x, y). Именно она задаёт наклон касательной в точке (x, y)!', defense: 'Почему double, а не float? — Чтобы ошибки округления не портили малые погрешности 10^-7 при мелком шаге h.' },
+              { code: '    return sin(x) - y;', cpp: 'Формула твоего Варианта 3: y\' = sin(x) - y.', theory: 'Зная (x, y), мы знаем скорость изменения функции y\' в этой точке.', defense: 'Какое уравнение решаешь? — Линейное ОДУ 1-го порядка y\' = sin(x) - y с y(0) = 0.' },
+              { code: '}', cpp: 'Конец f(x, y).', theory: 'Дальше задаём точное решение для проверки ошибки.', defense: 'Закрывающая скобка.' },
+              { code: 'double y_exact(double x) {', cpp: 'Аналитическая функция для сравнения с численным методом.', theory: 'Позволяет вычислить истинную глобальную погрешность |y_num - y_exact|.', defense: 'Как нашли точное решение? — Общее однородное C*e^(-x) + частное A*sin(x)+B*cos(x) → A=0.5, B=-0.5, из y(0)=0 получаем C=0.5.' },
+              { code: '    return 0.5 * (sin(x) - cos(x) + exp(-x));', cpp: 'exp(-x) вычисляет e^(-x). Обязательно писать 0.5 (или 1.0/2.0), а не 1/2 (целочисленное 1/2 дало бы 0!).', theory: 'Проверь: при x=0 → 0.5*(0 - 1 + 1) = 0 = y(0)! Совпадает!', defense: 'Ловушка C++: почему 0.5, а не 1/2? — В C++ 1/2 — целочисленное деление, даёт 0!' },
+              { code: '}', cpp: 'Конец y_exact.', theory: 'Теперь пишем сам модифицированный метод Эйлера!', defense: 'Переходи к шагу 2.' }
             ]
           },
           {
-            title: '4. main()',
-            goal: 'Задаём граф из 5 вершин и проверяем кратчайшие расстояния.',
+            title: '2. Модиф. Эйлер (RK2)', goal: 'Реализуем полушаг k1 в середину отрезка и основной шаг по наклону k2.',
             lines: [
-              { code: 'int main() {', cpp: 'Точка входа.', theory: 'Проверяем работу на маленьком графе.', defense: 'Точка входа.' },
-              { code: '    int n = 5;', cpp: '5 вершин: 0, 1, 2, 3, 4.', theory: 'Удобно прогнать руками на доске.', defense: 'V = 5.' },
-              { code: '    vector<vector<Edge>> adj(n);', cpp: '5 пустых списков рёбер.', theory: 'Список смежности.', defense: 'Структура графа.' },
-              { code: '    adj[0].push_back({1, 4});', cpp: 'Ребро 0→1 веса 4. {1, 4} создаёт Edge.', theory: 'Прямой путь до 1 = 4.', defense: 'push_back за O(1).' },
-              { code: '    adj[0].push_back({2, 1});', cpp: 'Ребро 0→2 веса 1.', theory: 'Короткий путь в вершину 2.', defense: 'Ребро графа.' },
-              { code: '    adj[2].push_back({1, 2});', cpp: 'Ребро 2→1 веса 2.', theory: 'Улучшит путь до 1: 0→2→1 = 3 < 4!', defense: 'Пример релаксации!' },
-              { code: '    adj[1].push_back({3, 1});', cpp: 'Ребро 1→3 веса 1.', theory: 'Путь до 3: 3 + 1 = 4.', defense: 'Ребро графа.' },
-              { code: '    adj[2].push_back({3, 5});', cpp: 'Ребро 2→3 веса 5.', theory: 'Сначала dist[3]=6, потом улучшится до 4.', defense: 'Повторная релаксация.' },
-              { code: '    adj[3].push_back({4, 3});', cpp: 'Ребро 3→4 веса 3.', theory: 'Итог до 4: 4 + 3 = 7.', defense: 'Последнее ребро.' },
-              { code: '    auto d = dijkstra_heap(n, 0, adj);', cpp: 'auto выводит vector<long long>.', theory: 'Ответ: [0, 3, 1, 4, 7].', defense: 'Запуск алгоритма.' },
-              { code: '    for (int i = 0; i < n; i++) {', cpp: 'Выводим все расстояния.', theory: 'Проверка.', defense: 'Цикл вывода.' },
-              { code: '        cout << "0 -> " << i << ": " << d[i] << endl;', cpp: 'Печать «0 -> i: расстояние».', theory: 'Проверь ответ во вкладке «🗺 Дейкстра»!', defense: 'Вывод.' },
-              { code: '    }', cpp: 'Конец цикла.', theory: 'Готово!', defense: 'Закрывающая скобка.' },
-              { code: '    return 0;', cpp: 'Успешное завершение.', theory: 'Вся ЛР №1 пройдена! Зайди в «🎓 Защита»!', defense: 'Готово!' },
-              { code: '}', cpp: 'Конец main().', theory: 'Жми «▶ Запустить»!', defense: 'Успех!' }
+              { code: 'double modified_euler(double x0, double y0, double x_end, double h) {', cpp: 'Принимает старт (x0, y0), конец отрезка x_end=2.0 и шаг h=0.2. Возвращает максимальную ошибку.', theory: 'Модифицированный метод Эйлера (метод средней точки / Рунге–Кутты 2-го порядка, RK2).', defense: 'Чем он лучше обычного Эйлера? — Обычный берёт наклон в начале отрезка (точность O(h)), а модифицированный уточняет наклон в СЕРЕДИНЕ отрезка → точность O(h²)!' },
+              { code: '    int N = round((x_end - x0) / h);', cpp: 'round() округляет до ближайшего целого, чтобы из-за двоичной погрешности 2.0 / 0.2 не превратилось в 9.99999 → 9!', theory: 'N — количество шагов разбиения отрезка [0, 2]. При h=0.2 получаем N=10.', defense: 'Зачем round()? — Числа double типа 0.2 неточны в двоичной системе, простое (int) может отрезать последний шаг.' },
+              { code: '    double x = x0, y = y0, max_err = 0.0;', cpp: 'Текущие координаты (x, y) и счётчик максимальной ошибки на всём отрезке.', theory: 'Начинаем из задачи Коши: x=0, y=0.', defense: 'Начальное условие задачи Коши.' },
+              { code: '    for (int n = 0; n < N; n++) {', cpp: 'Цикл на N шагов → линейная временная сложность O(N) = O(1/h).', theory: 'На каждом шаге делаем ровно 2 вычисления функции f(x, y).', defense: 'Какая временная сложность? — O(N), где N = (b - a) / h.' },
+              { code: '        double k1 = f(x, y);', cpp: 'Вычисляем наклон касательной в левой точке (x_n, y_n).', theory: 'Если бы мы сразу сделали y += h * k1 — это был бы обычный (грубый) метод Эйлера!', defense: 'Что такое k1? — Значение производной (наклон) в начале шага.' },
+              { code: '        double x_mid = x + 0.5 * h;', cpp: 'Сдвигаемся ровно на половину шага в середину интервала.', theory: 'Точка x_{n + 1/2} = x_n + h/2.', defense: 'Почему именно 0.5 * h? — Метод средней точки оценивает наклон в центре шага.' },
+              { code: '        double y_mid = y + 0.5 * h * k1;', cpp: 'Пробный прогноз значения y в середине интервала по касательной k1.', theory: 'Предиктор: предсказываем y_{n+1/2} = y_n + (h/2)·f(x_n, y_n).', defense: 'Зачем нужен пробный полушаг? — Чтобы вычислить более точный средний наклон k2.' },
+              { code: '        double k2 = f(x_mid, y_mid);', cpp: 'Считаем уточнённый наклон в средней точке (x_mid, y_mid).', theory: 'Этот наклон гораздо лучше отражает изгиб кривой на отрезке [x_n, x_{n+1}].', defense: 'Сколько раз вызывается f на 1 шаге? — Ровно 2 раза (k1 и k2).' },
+              { code: '        y = y + h * k2;', cpp: 'Делаем основной шаг по y, используя уточнённый средний наклон k2!', theory: 'Корректор: y_{n+1} = y_n + h·k2. Локальная ошибка O(h³), глобальная — O(h²)!', defense: 'Какая локальная и глобальная ошибка? — На одном шаге O(h³), накопленная за N шагов O(h²).' },
+              { code: '        x = x0 + (n + 1) * h;', cpp: 'Считаем x умножением (n+1)*h, а НЕ x += h — чтобы не накапливалась ошибка округления!', theory: 'Хорошая инженерная практика в численных методах.', defense: 'Почему x0 + (n+1)*h, а не x += h? — Многократное сложение 0.2 копит дрейф в младших битах.' },
+              { code: '        max_err = max(max_err, fabs(y - y_exact(x)));', cpp: 'fabs() — модуль для double (обычный abs() в C только для int!). Обновляем максимум ошибки.', theory: 'При h=0.2 max_err ≈ 0.0029, при h=0.1 — в 4 раза меньше (≈ 0.00072)!', defense: 'Как экспериментально проверить порядок p=2? — Уменьшить шаг в 2 раза и посчитать log2(err(h)/err(h/2)) ≈ 2.0!' },
+              { code: '    }', cpp: 'Конец цикла по шагам.', theory: 'Мы прошли весь отрезок [0, 2].', defense: 'Итог: O(N) время, O(1) память.' },
+              { code: '    return max_err;', cpp: 'Возвращаем максимальную глобальную погрешность.', theory: 'Теперь загляни во вкладку «📈 График ОДУ» и потыкай h = 0.4 / 0.2 / 0.1!', defense: 'ЛР2 полностью разобрана!' },
+              { code: '}', cpp: 'Конец функции.', theory: 'Жми «▶ Запустить»!', defense: 'Готово!' }
+            ]
+          }
+        ]
+      },
+
+      optimal: {
+        lab: 'lr3', fileName: 'lr3_optimal_control.cpp',
+        cheat: [
+          '• <b>Твой Вариант 3 (двойной интегратор):</b> <code>x₁\' = x₂</code> (координата), <code>x₂\' = u</code> (скорость), перевести точку из <code>(0,0)</code> в <code>(1,0)</code> с ограничением <code>|u| ≤ 1</code> за мин. время <code>T</code>.',
+          '• <b>Функционал:</b> <code>J(u, T) = T + (ρ/2) ∫ u² dt</code>, где <code>ρ = 0.01</code> — слабая регуляризация (сглаживает градиент).',
+          '• <b>Прямой и обратный проход:</b> вперёд считаем траекторию <code>x₁, x₂</code>, назад (сопряжённая система <code>p₁, p₂</code> — как backprop в нейросетях!) считаем точные градиенты по <code>u</code> и <code>T</code> за <code>O(N)</code>!',
+          '• <b>Проекция <code>clip</code>:</b> после шага градиентного спуска обрезаем <code>u_k</code> в <code>[-1, 1]</code>. Итог: релейное «разгон +1 → тормоз -1» и <b>T* ≈ 2.0</b>!'
+        ],
+        steps: [
+          {
+            title: '1. Прямой проход (динамика)', goal: 'По вектору управлений u[0..N-1] и времени T считаем траекторию x1, x2 и стоимость J.',
+            lines: [
+              { code: 'const int N = 15; const double RHO = 0.01;', cpp: 'Глобальные константы: N=15 кусочно-постоянных интервалов управления, RHO=0.01 — вес регуляризации.', theory: 'Непрерывную функцию u(t) заменяем на 15 ступенек u_0..u_14 + переменное время T.', defense: 'Зачем регуляризация RHO = 0.01? — Делает функционал гладким и строго выпуклым по u, улучшая сходимость градиентного спуска.' },
+              { code: 'double clip(double val, double lo, double hi) {', cpp: 'Вспомогательная функция проекции числа на отрезок [lo, hi].', theory: 'Это оператор проекции в Projected Gradient Descent: не даёт |u| вылезти за 1!', defense: 'Зачем нужен clip? — По условию |u(t)| <= 1 (мотор не может тянуть сильнее 1) и T ∈ [0.5, 5.0].' },
+              { code: '    return max(lo, min(hi, val));', cpp: 'Если val > hi → вернёт hi; если val < lo → вернёт lo; иначе сам val.', theory: 'Работает за O(1) и гарантирует допустимость решения на каждой итерации.', defense: 'Простейшая проекция на коробку.' },
+              { code: '}', cpp: 'Конец clip.', theory: 'Теперь интегрируем физику тележки/точки вперёд.', defense: 'Закрывающая скобка.' },
+              { code: 'struct Trajectory { vector<double> x1, x2; double J; };', cpp: 'Структура-результат: массивы координаты x1, скорости x2 и значение функционала J.', theory: 'Удобно вернуть все 3 величины из одной функции forward_integrate.', defense: 'Зачем struct? — Чтобы вернуть сразу траекторию и стоимость.' },
+              { code: 'Trajectory forward_integrate(const vector<double>& u, double T) {', cpp: 'Прямой проход (forward pass): моделирует движение от t=0 до t=T.', theory: 'На каждом интервале dt = T/N ускорение u[k] постоянно → формулы равноускоренного движения ТОЧНЫЕ!', defense: 'Откуда формулы x1 и x2? — Обычная школьная физика: S = S0 + v*dt + a*dt²/2, v = v0 + a*dt!' },
+              { code: '    double dt = T / N;', cpp: 'Длина одного временного шага (если T=2 и N=15, то dt ≈ 0.133).', theory: 'Так как время T свободное, dt тоже оптимизируется!', defense: 'Почему dt меняется? — Потому что мы минимизируем само время T.' },
+              { code: '    Trajectory tr; tr.x1.assign(N + 1, 0.0); tr.x2.assign(N + 1, 0.0);', cpp: 'assign(размер, значение) создаёт N+1 точек, старт x1[0]=0, x2[0]=0.', theory: 'Начальное условие задачи: стоим в нуле с нулевой скоростью.', defense: 'Стартовое состояние x(0) = (0, 0).' },
+              { code: '    double u2_sum = 0.0;', cpp: 'Накапливаем сумму квадратов управления для интеграла энергии.', theory: '∫ u(t)² dt ≈ dt · Σ u_k².', defense: 'Слагаемое регуляризации.' },
+              { code: '    for (int k = 0; k < N; k++) {', cpp: 'Идём вперёд по времени от 0 до N-1 → сложность O(N).', theory: 'Шаг за шагом вычисляем положение и скорость.', defense: 'Прямой ход занимает O(N).' },
+              { code: '        tr.x1[k + 1] = tr.x1[k] + dt * tr.x2[k] + 0.5 * dt * dt * u[k];', cpp: 'Новая координата: старая + скорость·dt + (u·dt²)/2.', theory: 'Точное интегрирование x1\' = x2 при постоянном ускорении u[k].', defense: 'Школьная формула равноускоренного движения!' },
+              { code: '        tr.x2[k + 1] = tr.x2[k] + dt * u[k];', cpp: 'Новая скорость: старая + ускорение·dt.', theory: 'Точное интегрирование x2\' = u.', defense: 'Второе уравнение двойного интегратора.' },
+              { code: '        u2_sum += u[k] * u[k];', cpp: 'Прибавляем квадрат управления на шаге k.', theory: 'Для расчёта слагаемого регуляризации.', defense: 'Энергия управления.' },
+              { code: '    }', cpp: 'Конец прямого прохода.', theory: 'Теперь tr.x1[N] и tr.x2[N] — куда точка реально приехала в момент T.', defense: 'Хотим, чтобы они попали ровно в (1, 0).' },
+              { code: '    tr.J = T + 0.5 * RHO * dt * u2_sum;', cpp: 'Итоговое значение целевого функционала J(u, T).', theory: 'Минимизируем время T + маленький штраф за квадрат управления.', defense: 'Что минимизирует функционал? — Быстродействие T с мягкой регуляризацией RHO=0.01.' },
+              { code: '    return tr;', cpp: 'Возвращаем готовую траекторию.', theory: 'Дальше — обратный проход (сопряжённая система) для градиентов!', defense: 'Шаг 2.' },
+              { code: '}', cpp: 'Конец forward_integrate.', theory: 'Переходим к градиентам!', defense: 'Готово.' }
+            ]
+          },
+          {
+            title: '2. Сопряжённый градиент + шаг', goal: 'Обратным проходом считаем градиенты (как backprop!) и делаем шаг с проекцией clip.',
+            lines: [
+              { code: 'void compute_grad(const vector<double>& u, double T, double l1, double l2, double mu, const Trajectory& tr, vector<double>& gu, double& gT) {', cpp: 'gu и gT переданы по ссылке (&) — функция запишет в них готовые градиенты по u и по T. l1, l2, mu — параметры штрафа за промах мимо (1, 0).', theory: 'Расширенный лагранжиан добавляет штраф за ошибку в конце: e1 = x1(T)-1, e2 = x2(T).', defense: 'Зачем расширенный лагранжиан (lam, mu)? — Чтобы заставить траекторию точно приехать в финиш x(T) = (1, 0), а не бросить точку где попало!' },
+              { code: '    double dt = T / N; vector<double> p1(N + 1), p2(N + 1);', cpp: 'p1 и p2 — сопряжённые переменные (чувствительность итоговой ошибки к сдвигу x1 и x2 на каждом шаге).', theory: 'То же самое, что обратное распространение ошибки (backpropagation) в нейросетях!', defense: 'Зачем сопряжённая система вместо конечных разностей? — Считает ВСЕ градиенты за один проход O(N), а не за N+1 проходов O(N²), и без погрешности деления на eps!' },
+              { code: '    p1[N] = l1 + mu * (tr.x1[N] - 1.0);', cpp: 'Производная штрафа на финише по координате x1(T).', theory: 'Если не доехали до 1.0, p1[N] тянет траекторию вперёд!', defense: 'Терминальное условие сопряжённой системы.' },
+              { code: '    p2[N] = l2 + mu * tr.x2[N];', cpp: 'Производная штрафа на финише по скорости x2(T).', theory: 'Если приехали со скоростью != 0, p2[N] заставит затормозить!', defense: 'Терминальное условие по скорости.' },
+              { code: '    gu.assign(N, 0.0); double dPhi_ddt = 0.0;', cpp: 'Обнуляем выходной градиент gu и аккумулятор производной по dt.', theory: 'Готовимся идти назад по времени от финиша к старту.', defense: 'Инициализация.' },
+              { code: '    for (int k = N - 1; k >= 0; k--) {', cpp: 'Обратный цикл от k = N-1 до 0 → сложность O(N)!', theory: 'Передаём чувствительность от финиша назад к каждому шагу управления u[k].', defense: 'Обратный ход (backward pass).' },
+              { code: '        p1[k] = p1[k + 1]; p2[k] = p2[k + 1] + dt * p1[k + 1];', cpp: 'Дискретная сопряжённая система (цепное правило дифференцирования назад).', theory: 'Изменение скорости x2[k] влияет и на следующую скорость, и на координату x1 через dt.', defense: 'Откуда dt*p1[k+1]? — Из производной x1[k+1] = x1[k] + dt*x2[k] по x2[k].' },
+              { code: '        gu[k] = RHO * dt * u[k] + p1[k + 1] * 0.5 * dt * dt + p2[k + 1] * dt;', cpp: 'Точный градиент dPhi/du_k по правилу сложной функции.', theory: 'Показывает, в какую сторону крутить u[k], чтобы уменьшить время и попасть в (1, 0).', defense: 'Как проверяли правильность градиента? — Сравнением с центральными разностями (отличие < 10^-9)!' },
+              { code: '        dPhi_ddt += 0.5 * RHO * u[k] * u[k] + p1[k + 1] * (tr.x2[k] + dt * u[k]) + p2[k + 1] * u[k];', cpp: 'Суммируем вклад шага k в производную по длине шага dt.', theory: 'Так как dt = T / N, каждый шаг зависит от общего времени T.', defense: 'Вклад в градиент по времени.' },
+              { code: '    }', cpp: 'Конец обратного прохода.', theory: 'Все N градиентов по u найдены за один проход!', defense: 'Закрывающая скобка.' },
+              { code: '    gT = 1.0 + dPhi_ddt / N;', cpp: 'Производная по T: единица от самого слагаемого T в J + цепное правило d(dt)/dT = 1/N.', theory: 'Теперь знаем, надо ли уменьшать или увеличивать время T.', defense: 'Почему 1.0 + ...? — Потому что J = T + ..., производная T по T равна 1.' },
+              { code: '}', cpp: 'Конец compute_grad.', theory: 'А сам шаг спуска — буквально 2 строчки с clip:', defense: 'u[k] = clip(u[k] - alpha * gu[k], -1, 1); T = clip(T - alpha * gT, 0.5, 5.0);' },
+              { code: '// Шаг проекционного спуска: u[k] = clip(u[k] - alpha * gu[k], -1.0, 1.0);', cpp: 'Двигаемся ПРОТИВ градиента (знак минус!) с шагом alpha и проецируем в [-1, 1].', theory: 'За ~100 итераций u(t) вытягивается в релейный закон «+1 первую половину, -1 вторую половину», а T* → 2.0!', defense: 'Почему при rho→0 оптимальное время T* = 2? — 1 сек разгон с a=+1 до пути 0.5 и v=1, затем 1 сек торможение с a=-1 ещё на 0.5 до v=0! Итого путь 1.0 за 2.0 сек!' }
             ]
           }
         ]
       }
     };
 
-    const SYMBOLS = ['{', '}', '(', ')', '<', '>', ';', '&', '[', ']', '=', '+', ':', '"', ','];
+    const SYMBOLS = ['{', '}', '(', ')', '<', '>', ';', '&', '[', ']', '=', '+', '-', '*', ':', '"', ','];
 
     // =========================================================================
-    // STATE + LOCALSTORAGE
+    // STATE + STORAGE
     // =========================================================================
-    const STORE_KEY = 'algosi_lr1_mobile_v1';
+    const STORE_KEY = 'algosi_all3_mobile_v1';
     let state = {
-      tab: 'heapsort',
+      lab: 'lr1',
+      sub: 'heapsort',
       mod: 'heapsort',
+      quizFilter: 'all',
       blind: false,
       theme: 'dark',
-      progress: {
-        heapsort: { stepIdx: 0, lineIdx: 0, charIdx: 0, wrongChar: null, doneSteps: {} },
-        dijkstra: { stepIdx: 0, lineIdx: 0, charIdx: 0, wrongChar: null, doneSteps: {} }
-      },
+      progress: {},
       quizAns: {}
     };
     let inspectedLine = null;
+
+    for (const mk of Object.keys(MODULES)) {
+      state.progress[mk] = { stepIdx: 0, lineIdx: 0, charIdx: 0, wrongChar: null, doneSteps: {} };
+    }
 
     function indentOf(s) { const m = s.match(/^(\s*)/); return m ? m[1].length : 0; }
 
@@ -938,24 +820,23 @@
       try {
         const raw = localStorage.getItem(STORE_KEY);
         if (!raw) return;
-        const saved = JSON.parse(raw);
-        if (saved.theme) state.theme = saved.theme;
-        if (typeof saved.blind === 'boolean') state.blind = saved.blind;
-        if (saved.doneHeapsort) state.progress.heapsort.doneSteps = saved.doneHeapsort;
-        if (saved.doneDijkstra) state.progress.dijkstra.doneSteps = saved.doneDijkstra;
-        if (saved.quizAns) state.quizAns = saved.quizAns;
+        const s = JSON.parse(raw);
+        if (s.theme) state.theme = s.theme;
+        if (typeof s.blind === 'boolean') state.blind = s.blind;
+        if (s.done) {
+          for (const mk of Object.keys(MODULES)) {
+            if (s.done[mk]) state.progress[mk].doneSteps = s.done[mk];
+          }
+        }
+        if (s.quizAns) state.quizAns = s.quizAns;
       } catch (e) {}
     }
 
     function saveState() {
       try {
-        localStorage.setItem(STORE_KEY, JSON.stringify({
-          theme: state.theme,
-          blind: state.blind,
-          doneHeapsort: state.progress.heapsort.doneSteps,
-          doneDijkstra: state.progress.dijkstra.doneSteps,
-          quizAns: state.quizAns
-        }));
+        const done = {};
+        for (const mk of Object.keys(MODULES)) done[mk] = state.progress[mk].doneSteps;
+        localStorage.setItem(STORE_KEY, JSON.stringify({ theme: state.theme, blind: state.blind, done, quizAns: state.quizAns }));
       } catch (e) {}
     }
 
@@ -963,20 +844,14 @@
       const p = state.progress[mk];
       p.stepIdx = si;
       const lines = MODULES[mk].steps[si].lines;
-      if (p.doneSteps[si]) {
-        p.lineIdx = lines.length - 1;
-        p.charIdx = lines[p.lineIdx].code.length;
-      } else {
-        p.lineIdx = 0;
-        p.charIdx = indentOf(lines[0].code);
-      }
+      if (p.doneSteps[si]) { p.lineIdx = lines.length - 1; p.charIdx = lines[p.lineIdx].code.length; }
+      else { p.lineIdx = 0; p.charIdx = indentOf(lines[0].code); }
       p.wrongChar = null;
       inspectedLine = null;
     }
 
     loadState();
-    initStep('heapsort', 0);
-    initStep('dijkstra', 0);
+    for (const mk of Object.keys(MODULES)) initStep(mk, 0);
 
     function applyTheme() {
       document.documentElement.setAttribute('data-theme', state.theme);
@@ -985,16 +860,12 @@
       if (meta) meta.setAttribute('content', state.theme === 'dark' ? '#0f1117' : '#f4f6fa');
     }
 
-    // =========================================================================
-    // RENDER IDE
-    // =========================================================================
-    function esc(s) {
-      return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    }
+    function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+    function cv(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
 
     function updateProgress() {
       let total = 0, done = 0;
-      for (const mk of ['heapsort', 'dijkstra']) {
+      for (const mk of Object.keys(MODULES)) {
         const steps = MODULES[mk].steps;
         total += steps.length;
         for (let i = 0; i < steps.length; i++) if (state.progress[mk].doneSteps[i]) done++;
@@ -1004,21 +875,60 @@
       document.getElementById('progFill').style.width = `${pct}%`;
     }
 
-    function switchTab(t) {
-      state.tab = t;
-      if (t === 'heapsort' || t === 'dijkstra') state.mod = t;
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
-      const isIde = t === 'heapsort' || t === 'dijkstra';
+    // =========================================================================
+    // NAVIGATION (LABS + SUBTABS)
+    // =========================================================================
+    function renderSubtabs() {
+      const list = LAB_SUBTABS[state.lab];
+      const box = document.getElementById('subtabs');
+      box.innerHTML = list.map(t =>
+        `<button class="sub-btn ${t.id === state.sub ? 'active' : ''}" data-sub="${t.id}">${t.label}</button>`
+      ).join('');
+      box.querySelectorAll('button').forEach(b => {
+        b.onclick = () => selectSubtab(b.dataset.sub);
+      });
+    }
+
+    function selectLab(lab) {
+      state.lab = lab;
+      document.querySelectorAll('.lab-btn').forEach(b => b.classList.toggle('active', b.dataset.lab === lab));
+      selectSubtab(LAB_SUBTABS[lab][0].id);
+    }
+
+    function selectSubtab(subId) {
+      state.sub = subId;
+      const tabObj = LAB_SUBTABS[state.lab].find(x => x.id === subId) || LAB_SUBTABS[state.lab][0];
+      renderSubtabs();
+
+      const isIde = tabObj.type === 'ide';
       document.getElementById('ideView').classList.toggle('hidden', !isIde);
       document.getElementById('thumbDock').classList.toggle('hidden', !isIde);
       document.getElementById('appWrap').classList.toggle('no-dock', !isIde);
-      document.getElementById('heapvizView').classList.toggle('hidden', t !== 'heapviz');
-      document.getElementById('graphvizView').classList.toggle('hidden', t !== 'graphviz');
-      document.getElementById('quizView').classList.toggle('hidden', t !== 'quiz');
-      if (isIde) renderIDE();
-      if (t === 'heapviz') renderHeapViz();
-      if (t === 'graphviz') renderDijkstraViz();
-      if (t === 'quiz') renderQuiz();
+      document.getElementById('heapvizView').classList.toggle('hidden', subId !== 'heapviz');
+      document.getElementById('graphvizView').classList.toggle('hidden', subId !== 'graphviz');
+      document.getElementById('eulervizView').classList.toggle('hidden', subId !== 'eulerviz');
+      document.getElementById('optvizView').classList.toggle('hidden', subId !== 'optviz');
+      document.getElementById('quizView').classList.toggle('hidden', tabObj.type !== 'quiz');
+
+      if (isIde) { state.mod = subId; renderIDE(); }
+      if (subId === 'heapviz') renderHeapViz();
+      if (subId === 'graphviz') renderDijkstraViz();
+      if (subId === 'eulerviz') renderEulerViz();
+      if (subId === 'optviz') renderOptViz();
+      if (tabObj.type === 'quiz') { state.quizFilter = tabObj.filter; renderQuiz(); }
+    }
+
+    document.querySelectorAll('.lab-btn').forEach(b => { b.onclick = () => selectLab(b.dataset.lab); });
+
+    // =========================================================================
+    // IDE RENDERING & TYPING ENGINE
+    // =========================================================================
+    function peekNextToken(str, start) {
+      let pos = start;
+      if (str[pos] === ' ') { while (pos < str.length && str[pos] === ' ') pos++; }
+      else if (/[A-Za-z0-9_а-яА-ЯёЁ]/.test(str[pos])) { while (pos < str.length && /[A-Za-z0-9_а-яА-ЯёЁ]/.test(str[pos])) pos++; }
+      else pos++;
+      return str.slice(start, pos);
     }
 
     function renderIDE() {
@@ -1031,36 +941,29 @@
       document.getElementById('goalText').textContent = step.goal;
       document.getElementById('blindBtn').textContent = state.blind ? '🙈 Слепой' : '👁 Подсказка';
 
-      // Step pills
       const bar = document.getElementById('stepsBar');
       bar.innerHTML = mod.steps.map((s, i) => {
         const cls = ['step-pill', i === p.stepIdx ? 'active' : '', p.doneSteps[i] ? 'done' : ''].join(' ');
         return `<button class="${cls}" data-si="${i}">${p.doneSteps[i] ? '✓ ' : ''}${s.title}</button>`;
       }).join('');
-      bar.querySelectorAll('button').forEach(b => {
-        b.onclick = () => { initStep(state.mod, Number(b.dataset.si)); renderIDE(); };
-      });
+      bar.querySelectorAll('button').forEach(b => { b.onclick = () => { initStep(state.mod, Number(b.dataset.si)); renderIDE(); }; });
 
-      // Editor lines
       const surf = document.getElementById('editorSurface');
-      const tutorIdx = inspectedLine !== null ? inspectedLine : p.lineIdx;
+      const tIdx = inspectedLine !== null ? inspectedLine : p.lineIdx;
       surf.innerHTML = step.lines.map((ln, i) => {
         const c = ln.code;
         let body = '';
-        if (done || i < p.lineIdx) {
-          body = `<span class="typed">${esc(c)}</span>`;
-        } else if (i > p.lineIdx) {
-          body = `<span class="ghost ${state.blind ? 'blind' : ''}">${esc(c)}</span>`;
-        } else {
-          const typed = c.slice(0, p.charIdx);
-          const rest = c.slice(p.charIdx);
+        if (done || i < p.lineIdx) body = `<span class="typed">${esc(c)}</span>`;
+        else if (i > p.lineIdx) body = `<span class="ghost ${state.blind ? 'blind' : ''}">${esc(c)}</span>`;
+        else {
+          const typed = c.slice(0, p.charIdx), rest = c.slice(p.charIdx);
           body = `<span class="typed">${esc(typed)}</span>`;
           if (p.wrongChar !== null) body += `<span class="wrong">${esc(p.wrongChar)}</span>`;
           body += `<span class="caret"></span>`;
           if (rest.length) body += `<span class="ghost ${state.blind ? 'blind' : ''}">${esc(rest)}</span>`;
           else body += `<span class="enter-pill">↵ Enter</span>`;
         }
-        const cls = ['code-row', (!done && i === p.lineIdx) ? 'active' : '', i === tutorIdx ? 'inspected' : ''].join(' ');
+        const cls = ['code-row', (!done && i === p.lineIdx) ? 'active' : '', i === tIdx ? 'inspected' : ''].join(' ');
         return `<div class="${cls}" data-li="${i}"><span class="ln-num">${i + 1}</span><span>${body}</span></div>`;
       }).join('');
 
@@ -1073,38 +976,31 @@
         };
       });
 
-      // Mistake label
       const ml = document.getElementById('mistakeLabel');
       if (p.wrongChar !== null) {
         const exp = step.lines[p.lineIdx].code[p.charIdx];
         ml.textContent = `Жду: "${exp === ' ' ? 'пробел' : exp}"`;
-      } else {
-        ml.textContent = '';
-      }
+      } else ml.textContent = '';
 
-      // Dock primary buttons update
       const wordBtn = document.getElementById('wordBtn');
       const enterBtn = document.getElementById('enterBtn');
       if (done) {
         wordBtn.className = 'dock-btn done';
         const hasNext = p.stepIdx < mod.steps.length - 1;
-        wordBtn.textContent = hasNext ? `Дальше: Шаг ${p.stepIdx + 2} →` : (state.mod === 'heapsort' ? 'К dijkstra.cpp →' : 'К экзамену 🎓 →');
+        wordBtn.textContent = hasNext ? `Дальше: Шаг ${p.stepIdx + 2} →` : 'Следующий раздел →';
         enterBtn.textContent = '✓ Готово';
       } else {
         wordBtn.className = 'dock-btn main';
-        const curLine = step.lines[p.lineIdx].code;
-        if (p.charIdx >= curLine.length) {
-          wordBtn.textContent = '↵ Новая строка';
-        } else {
-          const nextTok = peekNextToken(curLine, p.charIdx);
-          wordBtn.textContent = `⚡ ${nextTok.length > 14 ? nextTok.slice(0, 13) + '…' : nextTok}`;
+        const cur = step.lines[p.lineIdx].code;
+        if (p.charIdx >= cur.length) wordBtn.textContent = '↵ Новая строка';
+        else {
+          const tok = peekNextToken(cur, p.charIdx);
+          wordBtn.textContent = `⚡ ${tok.length > 14 ? tok.slice(0, 13) + '…' : tok}`;
         }
         enterBtn.textContent = '↵ Enter';
       }
 
-      // Cheat card
       document.getElementById('cheatBox').innerHTML = mod.cheat.map(x => `<div>${x}</div>`).join('');
-
       renderTutor();
       updateProgress();
     }
@@ -1121,107 +1017,64 @@
       document.getElementById('tutorDefense').textContent = obj.defense;
     }
 
-    // =========================================================================
-    // TYPING & ONE-HANDED TOKEN ENGINE
-    // =========================================================================
-    function peekNextToken(str, start) {
-      let pos = start;
-      if (str[pos] === ' ') {
-        while (pos < str.length && str[pos] === ' ') pos++;
-      } else if (/[A-Za-z0-9_]/.test(str[pos])) {
-        while (pos < str.length && /[A-Za-z0-9_]/.test(str[pos])) pos++;
-      } else {
-        pos++;
-      }
-      return str.slice(start, pos);
-    }
-
-    function goNextStepOrModule() {
+    function goNextSection() {
       const p = state.progress[state.mod];
       const mod = MODULES[state.mod];
-      if (p.stepIdx < mod.steps.length - 1) {
-        initStep(state.mod, p.stepIdx + 1);
-        renderIDE();
-      } else if (state.mod === 'heapsort') {
-        switchTab('dijkstra');
-      } else {
-        switchTab('quiz');
-      }
+      if (p.stepIdx < mod.steps.length - 1) { initStep(state.mod, p.stepIdx + 1); renderIDE(); }
+      else if (state.mod === 'heapsort') selectSubtab('dijkstra');
+      else if (state.mod === 'dijkstra') selectLab('lr2');
+      else if (state.mod === 'euler') selectSubtab('eulerviz');
+      else if (state.mod === 'optimal') selectSubtab('optviz');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function nextLine() {
       const p = state.progress[state.mod];
       const lines = MODULES[state.mod].steps[p.stepIdx].lines;
-      if (p.lineIdx < lines.length - 1) {
-        p.lineIdx++;
-        p.charIdx = indentOf(lines[p.lineIdx].code);
-        p.wrongChar = null;
-        inspectedLine = null;
-      } else {
-        p.doneSteps[p.stepIdx] = true;
-        saveState();
-      }
+      if (p.lineIdx < lines.length - 1) { p.lineIdx++; p.charIdx = indentOf(lines[p.lineIdx].code); p.wrongChar = null; inspectedLine = null; }
+      else { p.doneSteps[p.stepIdx] = true; saveState(); }
       renderIDE();
     }
 
     function advanceToken() {
       const p = state.progress[state.mod];
-      if (p.doneSteps[p.stepIdx]) { goNextStepOrModule(); return; }
+      if (p.doneSteps[p.stepIdx]) { goNextSection(); return; }
       const lines = MODULES[state.mod].steps[p.stepIdx].lines;
       const cur = lines[p.lineIdx].code;
-      inspectedLine = null;
-      p.wrongChar = null;
+      inspectedLine = null; p.wrongChar = null;
       if (p.charIdx >= cur.length) { nextLine(); return; }
-      const tok = peekNextToken(cur, p.charIdx);
-      p.charIdx += tok.length;
-      if (p.lineIdx === lines.length - 1 && p.charIdx >= cur.length) {
-        p.doneSteps[p.stepIdx] = true;
-        saveState();
-      }
+      p.charIdx += peekNextToken(cur, p.charIdx).length;
+      if (p.lineIdx === lines.length - 1 && p.charIdx >= cur.length) { p.doneSteps[p.stepIdx] = true; saveState(); }
       renderIDE();
     }
 
     function handleChar(ch) {
       const p = state.progress[state.mod];
       if (p.doneSteps[p.stepIdx]) return;
-      if (/[а-яА-ЯёЁ]/.test(ch)) {
+      const lines = MODULES[state.mod].steps[p.stepIdx].lines;
+      const cur = lines[p.lineIdx].code;
+      const exp = cur[p.charIdx];
+      if (/[а-яА-ЯёЁ]/.test(ch) && (!exp || !/[а-яА-ЯёЁ]/.test(exp))) {
         document.getElementById('layoutToast').classList.add('show');
         return;
       }
       document.getElementById('layoutToast').classList.remove('show');
-      const lines = MODULES[state.mod].steps[p.stepIdx].lines;
-      const cur = lines[p.lineIdx].code;
       inspectedLine = null;
-
       if (p.charIdx >= cur.length) {
         if (p.lineIdx < lines.length - 1) {
-          const nxt = lines[p.lineIdx + 1].code;
-          const ind = indentOf(nxt);
+          const nxt = lines[p.lineIdx + 1].code, ind = indentOf(nxt);
           if (ch === nxt[ind]) {
-            p.lineIdx++;
-            p.charIdx = ind + 1;
-            p.wrongChar = null;
-            if (p.lineIdx === lines.length - 1 && p.charIdx >= nxt.length) {
-              p.doneSteps[p.stepIdx] = true;
-              saveState();
-            }
+            p.lineIdx++; p.charIdx = ind + 1; p.wrongChar = null;
+            if (p.lineIdx === lines.length - 1 && p.charIdx >= nxt.length) { p.doneSteps[p.stepIdx] = true; saveState(); }
             renderIDE();
           }
         }
         return;
       }
-
-      if (ch === cur[p.charIdx]) {
-        p.wrongChar = null;
-        p.charIdx++;
-        if (p.lineIdx === lines.length - 1 && p.charIdx >= cur.length) {
-          p.doneSteps[p.stepIdx] = true;
-          saveState();
-        }
-      } else {
-        p.wrongChar = ch;
-      }
+      if (ch === exp) {
+        p.wrongChar = null; p.charIdx++;
+        if (p.lineIdx === lines.length - 1 && p.charIdx >= cur.length) { p.doneSteps[p.stepIdx] = true; saveState(); }
+      } else p.wrongChar = ch;
       renderIDE();
     }
 
@@ -1235,148 +1088,107 @@
       renderIDE();
     }
 
-    // Populate Symbol Bar
     const symRow = document.getElementById('symRow');
     symRow.innerHTML = SYMBOLS.map(s => `<button class="sym-btn" data-s="${esc(s)}">${esc(s)}</button>`).join('');
-    symRow.querySelectorAll('button').forEach(b => {
-      b.onclick = () => handleChar(b.dataset.s);
-    });
+    symRow.querySelectorAll('button').forEach(b => { b.onclick = () => handleChar(b.dataset.s); });
 
-    // Native mobile keyboard support (iOS Safari + Android Chrome)
     const mobileInput = document.getElementById('mobileInput');
     mobileInput.addEventListener('input', (e) => {
-      const val = e.target.value;
-      if (!val) return;
-      for (const ch of val) handleChar(ch);
+      if (!e.target.value) return;
+      for (const ch of e.target.value) handleChar(ch);
       e.target.value = '';
     });
     mobileInput.addEventListener('keydown', (e) => {
       if (e.key === 'Backspace') { e.preventDefault(); handleBackspace(); }
+      else if (e.key === 'Tab') { e.preventDefault(); advanceToken(); }
       else if (e.key === 'Enter') {
         e.preventDefault();
         const p = state.progress[state.mod];
-        if (p.doneSteps[p.stepIdx]) goNextStepOrModule();
+        if (p.doneSteps[p.stepIdx]) goNextSection();
         else if (p.charIdx >= MODULES[state.mod].steps[p.stepIdx].lines[p.lineIdx].code.length) nextLine();
-      } else if (e.key === 'Tab') { e.preventDefault(); advanceToken(); }
+      }
     });
 
-    // Desktop keyboard support too
     document.addEventListener('keydown', (e) => {
       if (document.activeElement === mobileInput) return;
-      if (state.tab !== 'heapsort' && state.tab !== 'dijkstra') return;
+      const tabObj = LAB_SUBTABS[state.lab].find(x => x.id === state.sub);
+      if (!tabObj || tabObj.type !== 'ide') return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key === 'Tab') { e.preventDefault(); advanceToken(); }
       else if (e.key === 'Backspace') { e.preventDefault(); handleBackspace(); }
       else if (e.key === 'Enter') {
         e.preventDefault();
         const p = state.progress[state.mod];
-        if (p.doneSteps[p.stepIdx]) goNextStepOrModule();
+        if (p.doneSteps[p.stepIdx]) goNextSection();
         else if (p.charIdx >= MODULES[state.mod].steps[p.stepIdx].lines[p.lineIdx].code.length) nextLine();
-      } else if (e.key.length === 1) {
-        e.preventDefault();
-        handleChar(e.key);
-      }
+      } else if (e.key.length === 1) { e.preventDefault(); handleChar(e.key); }
     });
 
-    // Dock & Header buttons
-    document.getElementById('kbdBtn').onclick = () => { mobileInput.focus(); };
+    document.getElementById('kbdBtn').onclick = () => mobileInput.focus();
     document.getElementById('bsBtn').onclick = () => handleBackspace();
     document.getElementById('wordBtn').onclick = () => advanceToken();
     document.getElementById('enterBtn').onclick = () => {
       const p = state.progress[state.mod];
-      if (p.doneSteps[p.stepIdx]) goNextStepOrModule();
+      if (p.doneSteps[p.stepIdx]) goNextSection();
       else if (p.charIdx >= MODULES[state.mod].steps[p.stepIdx].lines[p.lineIdx].code.length) nextLine();
       else advanceToken();
     };
-
     document.getElementById('skipStepBtn').onclick = () => {
       const p = state.progress[state.mod];
       const lines = MODULES[state.mod].steps[p.stepIdx].lines;
-      p.doneSteps[p.stepIdx] = true;
-      p.lineIdx = lines.length - 1;
-      p.charIdx = lines[p.lineIdx].code.length;
-      p.wrongChar = null;
-      saveState();
-      renderIDE();
+      p.doneSteps[p.stepIdx] = true; p.lineIdx = lines.length - 1; p.charIdx = lines[p.lineIdx].code.length; p.wrongChar = null;
+      saveState(); renderIDE();
     };
     document.getElementById('resetStepBtn').onclick = () => {
-      const p = state.progress[state.mod];
-      delete p.doneSteps[p.stepIdx];
-      initStep(state.mod, p.stepIdx);
-      saveState();
-      renderIDE();
+      delete state.progress[state.mod].doneSteps[state.progress[state.mod].stepIdx];
+      initStep(state.mod, state.progress[state.mod].stepIdx); saveState(); renderIDE();
     };
-    document.getElementById('blindBtn').onclick = () => {
-      state.blind = !state.blind;
-      saveState();
-      renderIDE();
-    };
+    document.getElementById('blindBtn').onclick = () => { state.blind = !state.blind; saveState(); renderIDE(); };
     document.getElementById('themeBtn').onclick = () => {
-      state.theme = state.theme === 'dark' ? 'light' : 'dark';
-      applyTheme();
-      saveState();
-      if (state.tab === 'heapviz') renderHeapViz();
-      if (state.tab === 'graphviz') renderDijkstraViz();
+      state.theme = state.theme === 'dark' ? 'light' : 'dark'; applyTheme(); saveState();
+      if (state.sub === 'heapviz') renderHeapViz();
+      if (state.sub === 'graphviz') renderDijkstraViz();
+      if (state.sub === 'eulerviz') renderEulerViz();
+      if (state.sub === 'optviz') renderOptViz();
     };
     document.getElementById('copyCppBtn').onclick = async () => {
       const full = MODULES[state.mod].steps.map(s => s.lines.map(l => l.code).join('\n')).join('\n\n');
-      try {
-        await navigator.clipboard.writeText(full);
-        const btn = document.getElementById('copyCppBtn');
-        btn.textContent = '✓ Оk';
-        setTimeout(() => btn.textContent = '📋 .cpp', 1400);
-      } catch (e) {
-        document.getElementById('consoleOut').textContent = full;
-      }
+      try { await navigator.clipboard.writeText(full); const b = document.getElementById('copyCppBtn'); b.textContent = '✓ Ok'; setTimeout(() => b.textContent = '📋 .cpp', 1400); }
+      catch (e) { document.getElementById('consoleOut').textContent = full; }
     };
     document.getElementById('runBtn').onclick = () => {
       const out = document.getElementById('consoleOut');
       if (state.mod === 'heapsort') {
-        out.textContent =
-          `$ clang++ -std=c++17 heapsort.cpp -o hs && ./hs\n` +
-          `Исходный:         5 3 8 7 4 2 0 6 9 1\n` +
-          `После build-heap: 9 7 8 6 4 2 0 5 3 1\n` +
-          `Отсортировано:    0 1 2 3 4 5 6 7 8 9\n✓ Код 0.`;
+        out.textContent = `$ ./lr1_heapsort\nИсходный:      5 3 8 7 4 2 0 6 9 1\nBuild-heap:    9 7 8 6 4 2 0 5 3 1\nОтсортировано: 0 1 2 3 4 5 6 7 8 9\n✓ O(n log n), память O(1).`;
+      } else if (state.mod === 'dijkstra') {
+        out.textContent = `$ ./lr1_dijkstra\n0→0: 0 | 0→1: 3 (0→2→1) | 0→2: 1 | 0→3: 4 | 0→4: 7\n✓ dijkstra_array == dijkstra_heap (100% совпадение).`;
+      } else if (state.mod === 'euler') {
+        const res = runEulerSim(0.2);
+        const lines = res.rows.slice(0, 6).map(r => `n=${r.n} x=${r.x.toFixed(1)} y_num=${r.ym.toFixed(5)} y_ex=${r.ye.toFixed(5)} |err|=${r.err.toExponential(2)}`).join('\n');
+        out.textContent = `$ ./lr2_modified_euler (Вариант 3, h = 0.2)\n${lines}\n...\nmax|err|(h=0.2) = ${res.maxMod.toExponential(3)}\nmax|err|(h=0.1) = ${runEulerSim(0.1).maxMod.toExponential(3)} (в 4.0× меньше → O(h²)!).`;
       } else {
-        out.textContent =
-          `$ clang++ -std=c++17 dijkstra.cpp -o dk && ./dk\n` +
-          `0 -> 0: 0  [0]\n0 -> 1: 3  [0→2→1]\n0 -> 2: 1  [0→2]\n0 -> 3: 4  [0→2→1→3]\n0 -> 4: 7  [0→2→1→3→4]\n` +
-          `✓ array == heap. Код 0.`;
+        const last = OPT_HIST[OPT_HIST.length - 1];
+        out.textContent = `$ ./lr3_optimal_control (Вариант 3, N=15, rho=0.01)\nИтераций: ${last.iter} | T* = ${last.T.toFixed(5)} (теория 2.000)\nКонец x(T) = (${last.x1[15].toFixed(5)}, ${last.x2[15].toFixed(5)})\nНевязка = ${last.err.toExponential(2)}\nu(t): [${last.u.map(v => v.toFixed(2)).join(', ')}]`;
       }
     };
 
-    document.querySelectorAll('.tab-btn').forEach(b => {
-      b.onclick = () => switchTab(b.dataset.tab);
-    });
-
     // =========================================================================
-    // TAB 3: HEAPSORT VISUALIZER
+    // VIZ 1: HEAPSORT
     // =========================================================================
-    const H_INIT = [5, 3, 8, 7, 4, 2, 9];
-    const H_POS = [
-      {x:280,y:28},{x:150,y:92},{x:410,y:92},
-      {x:85,y:156},{x:215,y:156},{x:345,y:156},{x:475,y:156}
-    ];
+    const H_POS = [{x:280,y:28},{x:150,y:92},{x:410,y:92},{x:85,y:156},{x:215,y:156},{x:345,y:156},{x:475,y:156}];
     const H_STEPS = (() => {
-      const a = H_INIT.slice(), n = a.length, st = [];
-      st.push({ arr: a.slice(), m: n-1, j:-1, k:-1, sw:[], ph:'Старт', code:'arr = {5, 3, 8, 7, 4, 2, 9}', desc:'Массив внизу и дерево сверху — одно и то же! Левый ребёнок узла j лежит в 2*j+1.' });
+      const a = [5,3,8,7,4,2,9], n = a.length, st = [];
+      st.push({ arr:a.slice(), m:n-1, j:-1, k:-1, sw:[], ph:'Старт', code:'arr = {5, 3, 8, 7, 4, 2, 9}', desc:'Массив внизу и дерево сверху — одно и то же! Левый ребёнок узла j лежит в 2*j+1.' });
       function tr(start, m, ph) {
         let j = start, k = 2*j + 1;
         while (k <= m) {
-          if (k < m && a[k] < a[k+1]) {
-            st.push({ arr:a.slice(), m, j, k:k+1, sw:[], ph, code:`A[${k}]<A[${k+1}] → k=${k+1}`, desc:`Выбираем большего ребёнка: A[${k+1}]=${a[k+1]}.` });
-            k++;
-          } else {
-            st.push({ arr:a.slice(), m, j, k, sw:[], ph, code:`сравнение A[${j}]=${a[j]} и A[${k}]=${a[k]}`, desc:`Сравниваем родителя A[${j}] с ребёнком A[${k}].` });
-          }
+          if (k < m && a[k] < a[k+1]) { st.push({ arr:a.slice(), m, j, k:k+1, sw:[], ph, code:`A[${k}]<A[${k+1}] → k=${k+1}`, desc:`Выбираем большего ребёнка: A[${k+1}]=${a[k+1]}.` }); k++; }
+          else st.push({ arr:a.slice(), m, j, k, sw:[], ph, code:`сравнение A[${j}]=${a[j]} и A[${k}]=${a[k]}`, desc:`Сравниваем родителя A[${j}] с ребёнком A[${k}].` });
           if (a[j] < a[k]) {
             [a[j], a[k]] = [a[k], a[j]];
             st.push({ arr:a.slice(), m, j:k, k:j, sw:[j,k], ph, code:`swap(A[${j}], A[${k}]);`, desc:`Ребёнок больше — меняем местами и идём вниз.` });
             j = k; k = 2*j + 1;
-          } else {
-            st.push({ arr:a.slice(), m, j, k, sw:[], ph, code:'break;', desc:'Родитель >= ребёнка, куча в порядке!' });
-            break;
-          }
+          } else { st.push({ arr:a.slice(), m, j, k, sw:[], ph, code:'break;', desc:'Родитель >= ребёнка, куча в порядке!' }); break; }
         }
       }
       for (let i = Math.floor(n/2)-1; i >= 0; i--) tr(i, n-1, '1. Строим кучу');
@@ -1391,12 +1203,9 @@
     })();
     let hIdx = 0, hTimer = null;
 
-    function cv(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
-
     function renderHeapViz() {
       const s = H_STEPS[hIdx];
-      const fg = cv('--fg'), muted = cv('--muted'), card = cv('--bg'), border = cv('--border');
-      const primary = cv('--primary'), warn = cv('--warning'), succ = cv('--success');
+      const fg = cv('--fg'), muted = cv('--muted'), card = cv('--bg'), border = cv('--border'), primary = cv('--primary'), warn = cv('--warning'), succ = cv('--success');
       let svg = '';
       for (let i = 0; i < s.arr.length; i++) {
         for (const ch of [2*i+1, 2*i+2]) {
@@ -1409,9 +1218,7 @@
       for (let i = 0; i < s.arr.length; i++) {
         const sorted = i > s.m, sw = s.sw.includes(i), isJ = i===s.j, isK = i===s.k;
         let fill = card, st = border, tc = fg;
-        if (sorted) { fill=succ; st=succ; tc='#fff'; }
-        else if (sw || isK) { fill=warn; st=warn; tc='#fff'; }
-        else if (isJ) { fill=primary; st=primary; tc='#fff'; }
+        if (sorted) { fill=succ; st=succ; tc='#fff'; } else if (sw || isK) { fill=warn; st=warn; tc='#fff'; } else if (isJ) { fill=primary; st=primary; tc='#fff'; }
         const {x, y} = H_POS[i];
         svg += `<circle cx="${x}" cy="${y}" r="21" fill="${fill}" stroke="${st}" stroke-width="2" />`;
         svg += `<text x="${x}" y="${y+5}" text-anchor="middle" font-size="15" font-weight="700" fill="${tc}">${s.arr[i]}</text>`;
@@ -1420,10 +1227,7 @@
       document.getElementById('hSvg').innerHTML = svg;
       document.getElementById('hArr').innerHTML = s.arr.map((v, i) => {
         const sorted = i > s.m, sw = s.sw.includes(i), isJ = i===s.j, isK = i===s.k;
-        let style = '';
-        if (sorted) style = 'background:var(--success);border-color:var(--success);color:#fff;';
-        else if (sw || isK) style = 'background:var(--warning);border-color:var(--warning);color:#fff;';
-        else if (isJ) style = 'background:var(--primary);border-color:var(--primary);color:#fff;';
+        let style = sorted ? 'background:var(--success);border-color:var(--success);color:#fff;' : ((sw||isK) ? 'background:var(--warning);border-color:var(--warning);color:#fff;' : (isJ ? 'background:var(--primary);border-color:var(--primary);color:#fff;' : ''));
         return `<div class="arr-cell"><div class="arr-box" style="${style}">${v}</div><span class="arr-idx">[${i}]</span></div>`;
       }).join('');
       document.getElementById('hPhase').textContent = s.ph;
@@ -1431,7 +1235,6 @@
       document.getElementById('hCode').textContent = s.code;
       document.getElementById('hDesc').textContent = s.desc;
     }
-
     function stopHAuto() { if (hTimer) { clearInterval(hTimer); hTimer = null; document.getElementById('hAuto').textContent = '▶ Авто'; } }
     document.getElementById('hPrev').onclick = () => { stopHAuto(); if (hIdx > 0) { hIdx--; renderHeapViz(); } };
     document.getElementById('hNext').onclick = () => { stopHAuto(); if (hIdx < H_STEPS.length-1) { hIdx++; renderHeapViz(); } };
@@ -1444,7 +1247,7 @@
     };
 
     // =========================================================================
-    // TAB 4: DIJKSTRA VISUALIZER
+    // VIZ 2: DIJKSTRA
     // =========================================================================
     const D_NODES = [{id:0,x:65,y:135},{id:1,x:220,y:60},{id:2,x:220,y:210},{id:3,x:380,y:135},{id:4,x:495,y:135}];
     const D_EDGES = [{u:0,v:1,w:4},{u:0,v:2,w:1},{u:2,v:1,w:2},{u:1,v:3,w:1},{u:2,v:3,w:5},{u:3,v:4,w:3}];
@@ -1460,26 +1263,18 @@
 
     function renderDijkstraViz() {
       const s = D_STEPS[dIdx];
-      const fg = cv('--fg'), muted = cv('--muted'), card = cv('--bg'), border = cv('--border');
-      const primary = cv('--primary'), warn = cv('--warning'), succ = cv('--success');
-      let svg = `<defs>
-        <marker id="ma" viewBox="0 0 10 10" refX="26" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="${border}"/></marker>
-        <marker id="mw" viewBox="0 0 10 10" refX="26" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="${warn}"/></marker>
-      </defs>`;
+      const fg = cv('--fg'), muted = cv('--muted'), card = cv('--bg'), border = cv('--border'), primary = cv('--primary'), warn = cv('--warning'), succ = cv('--success');
+      let svg = `<defs><marker id="ma" viewBox="0 0 10 10" refX="26" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="${border}"/></marker><marker id="mw" viewBox="0 0 10 10" refX="26" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="${warn}"/></marker></defs>`;
       for (const e of D_EDGES) {
-        const a = D_NODES[e.u], b = D_NODES[e.v];
-        const act = s.e && s.e[0]===e.u && s.e[1]===e.v;
-        const tr = s.par[e.v]===e.u;
-        const col = act ? warn : (tr ? succ : border);
-        const mx = (a.x+b.x)/2 + (e.u===2&&e.v===1 ? -16 : 0), my = (a.y+b.y)/2 - 10;
+        const a = D_NODES[e.u], b = D_NODES[e.v], act = s.e && s.e[0]===e.u && s.e[1]===e.v, tr = s.par[e.v]===e.u;
+        const col = act ? warn : (tr ? succ : border), mx = (a.x+b.x)/2 + (e.u===2&&e.v===1 ? -16 : 0), my = (a.y+b.y)/2 - 10;
         svg += `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${col}" stroke-width="${act?3:(tr?2.5:1.5)}" marker-end="url(#${act?'mw':'ma'})" />`;
         svg += `<rect x="${mx-11}" y="${my-11}" width="22" height="18" rx="4" fill="${card}" stroke="${col}" />`;
         svg += `<text x="${mx}" y="${my+2}" text-anchor="middle" font-size="12" font-family="monospace" font-weight="700" fill="${fg}">${e.w}</text>`;
       }
       for (const nd of D_NODES) {
         let fill = card, st = border, tc = fg;
-        if (nd.id===s.v) { fill=primary; st=primary; tc='#fff'; }
-        else if (s.used[nd.id]) { fill=succ; st=succ; tc='#fff'; }
+        if (nd.id===s.v) { fill=primary; st=primary; tc='#fff'; } else if (s.used[nd.id]) { fill=succ; st=succ; tc='#fff'; }
         svg += `<circle cx="${nd.x}" cy="${nd.y}" r="22" fill="${fill}" stroke="${st}" stroke-width="2" />`;
         svg += `<text x="${nd.x}" y="${nd.y+5}" text-anchor="middle" font-size="15" font-weight="700" fill="${tc}">${nd.id}</text>`;
         svg += `<text x="${nd.x}" y="${nd.y+38}" text-anchor="middle" font-size="12" font-family="monospace" fill="${muted}">d=${s.dist[nd.id]}</text>`;
@@ -1497,24 +1292,217 @@
     document.getElementById('dReset').onclick = () => { dIdx=0; renderDijkstraViz(); };
 
     // =========================================================================
-    // TAB 5: QUIZ
+    // VIZ 3: LR2 EULER ODE
+    // =========================================================================
+    let eulerH = 0.2;
+    function yExact(x) { return 0.5 * (Math.sin(x) - Math.cos(x) + Math.exp(-x)); }
+    function runEulerSim(h) {
+      const N = Math.round(2.0 / h);
+      let ym = 0, ys = 0, maxMod = 0, maxStd = 0;
+      const rows = [{ n:0, x:0, ym:0, ys:0, ye:0, err:0 }];
+      for (let n = 0; n < N; n++) {
+        const x = n * h;
+        const k1 = Math.sin(x) - ym;
+        const k2 = Math.sin(x + 0.5*h) - (ym + 0.5*h*k1);
+        ym = ym + h * k2;
+        ys = ys + h * (Math.sin(x) - ys);
+        const xn = (n + 1) * h, ye = yExact(xn);
+        const em = Math.abs(ym - ye), es = Math.abs(ys - ye);
+        maxMod = Math.max(maxMod, em); maxStd = Math.max(maxStd, es);
+        rows.push({ n: n+1, x: xn, ym, ys, ye, err: em });
+      }
+      return { N, rows, maxMod, maxStd };
+    }
+
+    function renderEulerViz() {
+      const sim = runEulerSim(eulerH);
+      document.getElementById('eKpiN').textContent = sim.N;
+      document.getElementById('eKpiStd').textContent = sim.maxStd.toFixed(4);
+      document.getElementById('eKpiMod').textContent = sim.maxMod.toFixed(5);
+
+      const border = cv('--border'), muted = cv('--muted'), succ = cv('--success'), prim = cv('--primary'), errC = cv('--error');
+      const px = x => 48 + (x / 2.0) * 490;
+      const py = y => 205 - (y / 0.85) * 180;
+
+      let svg = `<line x1="48" y1="205" x2="542" y2="205" stroke="${border}" stroke-width="1.5"/>`;
+      svg += `<line x1="48" y1="20" x2="48" y2="205" stroke="${border}" stroke-width="1.5"/>`;
+      for (const xv of [0, 0.5, 1.0, 1.5, 2.0]) {
+        svg += `<text x="${px(xv)}" y="224" text-anchor="middle" font-size="11" font-family="monospace" fill="${muted}">${xv.toFixed(1)}</text>`;
+      }
+      for (const yv of [0, 0.2, 0.4, 0.6, 0.8]) {
+        svg += `<line x1="48" y1="${py(yv)}" x2="540" y2="${py(yv)}" stroke="${border}" stroke-opacity="0.35" stroke-dasharray="3 3"/>`;
+        svg += `<text x="40" y="${py(yv)+4}" text-anchor="end" font-size="11" font-family="monospace" fill="${muted}">${yv.toFixed(1)}</text>`;
+      }
+
+      // Exact curve
+      let exPts = [];
+      for (let i = 0; i <= 80; i++) { const x = 2.0 * i / 80; exPts.push(`${px(x).toFixed(1)},${py(yExact(x)).toFixed(1)}`); }
+      svg += `<polyline fill="none" stroke="${succ}" stroke-width="2.5" points="${exPts.join(' ')}" />`;
+
+      // Std Euler
+      svg += `<polyline fill="none" stroke="${errC}" stroke-width="2" stroke-dasharray="5 4" points="${sim.rows.map(r => `${px(r.x).toFixed(1)},${py(r.ys).toFixed(1)}`).join(' ')}" />`;
+
+      // Mod Euler
+      svg += `<polyline fill="none" stroke="${prim}" stroke-width="2.2" points="${sim.rows.map(r => `${px(r.x).toFixed(1)},${py(r.ym).toFixed(1)}`).join(' ')}" />`;
+      for (const r of sim.rows) svg += `<circle cx="${px(r.x).toFixed(1)}" cy="${py(r.ym).toFixed(1)}" r="3.5" fill="${prim}" />`;
+
+      document.getElementById('eSvg').innerHTML = svg;
+      document.getElementById('eTbody').innerHTML = sim.rows.map(r =>
+        `<tr><td>${r.n}</td><td>${r.x.toFixed(2)}</td><td>${r.ym.toFixed(5)}</td><td>${r.ye.toFixed(5)}</td><td>${r.err.toExponential(2)}</td></tr>`
+      ).join('');
+    }
+
+    document.querySelectorAll('.euler-h-btn').forEach(b => {
+      b.onclick = () => {
+        eulerH = Number(b.dataset.h);
+        document.querySelectorAll('.euler-h-btn').forEach(x => x.classList.toggle('primary', x === b));
+        renderEulerViz();
+      };
+    });
+
+    // =========================================================================
+    // VIZ 4: LR3 OPTIMAL CONTROL (REAL SOLVER IN JS!)
+    // =========================================================================
+    const OPT_HIST = (() => {
+      const N = 15, RHO = 0.01;
+      const clip = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+      const fwd = (u, T) => {
+        const dt = T / N, x1 = Array(N+1).fill(0), x2 = Array(N+1).fill(0);
+        let u2 = 0;
+        for (let k = 0; k < N; k++) { x1[k+1] = x1[k] + dt*x2[k] + 0.5*dt*dt*u[k]; x2[k+1] = x2[k] + dt*u[k]; u2 += u[k]*u[k]; }
+        return { x1, x2, J: T + 0.5*RHO*dt*u2 };
+      };
+      const evalA = (u, T, l1, l2, mu) => {
+        const tr = fwd(u, T), e1 = tr.x1[N] - 1, e2 = tr.x2[N];
+        return tr.J + l1*e1 + l2*e2 + 0.5*mu*(e1*e1 + e2*e2);
+      };
+      const grad = (u, T, l1, l2, mu, tr) => {
+        const dt = T / N, p1 = Array(N+1).fill(0), p2 = Array(N+1).fill(0), gu = Array(N).fill(0);
+        p1[N] = l1 + mu*(tr.x1[N] - 1); p2[N] = l2 + mu*tr.x2[N];
+        let ddt = 0;
+        for (let k = N-1; k >= 0; k--) {
+          p1[k] = p1[k+1]; p2[k] = p2[k+1] + dt*p1[k+1];
+          gu[k] = RHO*dt*u[k] + p1[k+1]*0.5*dt*dt + p2[k+1]*dt;
+          ddt += 0.5*RHO*u[k]*u[k] + p1[k+1]*(tr.x2[k] + dt*u[k]) + p2[k+1]*u[k];
+        }
+        return { gu, gT: 1 + ddt / N };
+      };
+
+      let u = Array(N).fill(0), T = 2.0, l1 = 0, l2 = 0, mu = 25, total = 0;
+      const snaps = [];
+      const snap = () => {
+        const tr = fwd(u, T);
+        snaps.push({ iter: total, T, u: u.slice(), x1: tr.x1, x2: tr.x2, err: Math.hypot(tr.x1[N]-1, tr.x2[N]) });
+      };
+      snap();
+      for (let outer = 0; outer < 8 && total < 220; outer++) {
+        for (let inner = 0; inner < 30 && total < 220; inner++) {
+          const tr = fwd(u, T), { gu, gT } = grad(u, T, l1, l2, mu, tr);
+          let alpha = 1 / (mu + 1);
+          const phi0 = evalA(u, T, l1, l2, mu);
+          let un = u.slice(), Tn = T;
+          for (let ls = 0; ls < 25; ls++) {
+            let dot = 0;
+            for (let k = 0; k < N; k++) { un[k] = clip(u[k] - alpha*gu[k], -1, 1); dot += gu[k]*(un[k]-u[k]); }
+            Tn = clip(T - alpha*gT, 0.5, 5.0); dot += gT*(Tn-T);
+            if (evalA(un, Tn, l1, l2, mu) <= phi0 + 1e-4*dot) break;
+            alpha *= 0.5;
+          }
+          u = un; T = Tn; total++;
+          if (total <= 6 || total % 10 === 0) snap();
+        }
+        const trE = fwd(u, T), e1 = trE.x1[N]-1, e2 = trE.x2[N];
+        l1 += mu*e1; l2 += mu*e2;
+        if (Math.hypot(e1, e2) > 5e-4) mu = Math.min(mu*2, 200);
+        if (Math.hypot(e1, e2) < 5e-4) break;
+      }
+      snap();
+      return snaps;
+    })();
+
+    const oSlider = document.getElementById('oSlider');
+    oSlider.max = OPT_HIST.length - 1;
+    oSlider.value = OPT_HIST.length - 1;
+    let oTimer = null;
+
+    function renderOptViz() {
+      const s = OPT_HIST[Number(oSlider.value)];
+      document.getElementById('oIterVal').textContent = `#${s.iter}`;
+      document.getElementById('oKpiT').textContent = s.T.toFixed(4);
+      document.getElementById('oKpiX').textContent = `(${s.x1[15].toFixed(2)}, ${s.x2[15].toFixed(2)})`;
+      document.getElementById('oKpiErr').textContent = s.err.toExponential(1);
+
+      const border = cv('--border'), muted = cv('--muted'), succ = cv('--success'), prim = cv('--primary'), warn = cv('--warning');
+      const N = 15;
+      const px = k => 48 + (k / N) * 490;
+      const pyTop = v => 122 - v * 95; // [-1, 1] -> [217, 27] mapped into upper/full chart: let's use [-1.1, 1.25]
+      const py = v => 148 - (v / 1.2) * 115;
+
+      let svg = `<line x1="48" y1="${py(0)}" x2="540" y2="${py(0)}" stroke="${border}" stroke-width="1.5"/>`;
+      svg += `<line x1="48" y1="20" x2="48" y2="265" stroke="${border}" stroke-width="1.5"/>`;
+      for (const v of [-1, 0, 1]) {
+        svg += `<line x1="48" y1="${py(v)}" x2="540" y2="${py(v)}" stroke="${border}" stroke-opacity="0.35" stroke-dasharray="3 3"/>`;
+        svg += `<text x="40" y="${py(v)+4}" text-anchor="end" font-size="11" font-family="monospace" fill="${muted}">${v}</text>`;
+      }
+      // Step plot for u(t)
+      let uPath = '';
+      for (let k = 0; k < N; k++) {
+        const x0 = px(k).toFixed(1), x1 = px(k+1).toFixed(1), y = py(s.u[k]).toFixed(1);
+        uPath += (k === 0 ? `M ${x0} ${y}` : ` L ${x0} ${y}`) + ` L ${x1} ${y}`;
+      }
+      svg += `<path d="${uPath}" fill="none" stroke="${warn}" stroke-width="2.5" />`;
+      // x1(t) and x2(t)
+      svg += `<polyline fill="none" stroke="${succ}" stroke-width="2.5" points="${s.x1.map((v,k)=>`${px(k).toFixed(1)},${py(v).toFixed(1)}`).join(' ')}" />`;
+      svg += `<polyline fill="none" stroke="${prim}" stroke-width="2.2" points="${s.x2.map((v,k)=>`${px(k).toFixed(1)},${py(v).toFixed(1)}`).join(' ')}" />`;
+      // Target marker (T, 1) and (T, 0)
+      svg += `<circle cx="${px(N)}" cy="${py(1)}" r="4.5" fill="none" stroke="${succ}" stroke-width="2" />`;
+      svg += `<text x="${px(N)-4}" y="274" text-anchor="end" font-size="11" font-family="monospace" fill="${muted}">t = T (${s.T.toFixed(2)})</text>`;
+
+      document.getElementById('oSvg').innerHTML = svg;
+    }
+
+    function stopOPlay() { if (oTimer) { clearInterval(oTimer); oTimer = null; document.getElementById('oPlay').textContent = '▶ Анимация'; } }
+    oSlider.oninput = () => { stopOPlay(); renderOptViz(); };
+    document.getElementById('oReset').onclick = () => { stopOPlay(); oSlider.value = 0; renderOptViz(); };
+    document.getElementById('oPlay').onclick = () => {
+      if (oTimer) { stopOPlay(); return; }
+      if (Number(oSlider.value) >= OPT_HIST.length - 1) oSlider.value = 0;
+      document.getElementById('oPlay').textContent = '⏸';
+      oTimer = setInterval(() => {
+        const v = Number(oSlider.value);
+        if (v < OPT_HIST.length - 1) { oSlider.value = v + 1; renderOptViz(); }
+        else stopOPlay();
+      }, 260);
+    };
+
+    // =========================================================================
+    // BLITZ DEFENSE QUIZ (ALL 3 LABS — 14 QUESTIONS)
     // =========================================================================
     const QUIZ = [
-      { q:'1. Почему цикл построения кучи идёт от i = n/2 - 1, а не от n - 1?', opts:['У элементов >= n/2 нет детей (листья) — их не надо просеивать','Вторая половина уже отсортирована','Чтобы сортировка стала O(n)'], ans:0, exp:'Половина узлов дерева — листья. Построение кучи работает за линейное время O(n).' },
-      { q:'2. Сложность Heapsort в худшем случае и доп. память?', opts:['O(n²) время, O(n) память','Всегда O(n log n) время и O(1) память','O(n log n) время, O(log n) память'], ans:1, exp:'Heapsort не деградирует до O(n²) и сортирует прямо на месте без доп. памяти O(1).' },
-      { q:'3. Что будет, если убрать & в void sift(vector<double>& A, ...)?', opts:['Ошибка компиляции','Передастся копия — исходный массив не изменится','Станет быстрее'], ans:1, exp:'Без ссылки & C++ скопирует вектор, и все swap пропадут после выхода из функции.' },
-      { q:'4. Когда алгоритм Дейкстры НЕ работает?', opts:['Если есть циклы','Если граф несвязный','Если есть отрицательные веса рёбер'], ans:2, exp:'Отрицательное ребро ломает жадный выбор: уже закрытая вершина могла бы стать ещё ближе.' },
-      { q:'5. Зачем greater<P> в priority_queue<P, vector<P>, greater<P>>?', opts:['Переворачивает стандартную max-кучу в min-кучу','Убирает дубликаты','Сортирует по номеру вершины'], ans:0, exp:'По умолчанию priority_queue возвращает максимум, а Дейкстре нужен минимум.' },
-      { q:'6. Зачем строка if (d > dist[v]) continue; в версии на куче?', opts:['Проверка отрицательных весов','Отбрасывает устаревшие копии в куче (нет decrease-key)','Проверка связности'], ans:1, exp:'В STL priority_queue нельзя уменьшить ключ на месте, поэтому старые пары лениво пропускаются.' }
+      { id:0, lab:'lr1', tag:'ЛР 1 • Heapsort', q:'Почему цикл построения кучи идёт от i = n/2 - 1, а не от n - 1?', opts:['У элементов ≥ n/2 нет детей (листья) — их не надо просеивать','Вторая половина уже отсортирована','Чтобы ускорить до O(n)'], ans:0, exp:'Половина узлов — листья. Построение кучи работает за линейное O(n).' },
+      { id:1, lab:'lr1', tag:'ЛР 1 • Heapsort', q:'Сложность Heapsort в худшем случае и доп. память?', opts:['O(n²) время, O(n) память','Всегда O(n log n) время и O(1) память','O(n log n) время, O(log n) память'], ans:1, exp:'Главный плюс перед QuickSort: никогда не падает до O(n²) и сортирует на месте.' },
+      { id:2, lab:'lr1', tag:'ЛР 1 • C++', q:'Что будет, если убрать & в void sift(vector<double>& A, ...)?', opts:['Не скомпилируется','Передастся копия — исходный массив не отсортируется','Станет быстрее'], ans:1, exp:'Без ссылки & C++ скопирует вектор, и все изменения потеряются.' },
+      { id:3, lab:'lr1', tag:'ЛР 1 • Дейкстра', q:'Когда алгоритм Дейкстры НЕЛЬЗЯ применять?', opts:['Если в графе есть циклы','Если граф несвязный','Если есть рёбра с отрицательным весом'], ans:2, exp:'Отрицательные веса ломают жадный принцип — нужен Беллман–Форд.' },
+      { id:4, lab:'lr1', tag:'ЛР 1 • Дейкстра', q:'Зачем greater<P> в priority_queue<P, vector<P>, greater<P>>?', opts:['Превращает стандартную max-кучу C++ в min-кучу','Запрещает дубликаты','Сортирует по номеру вершины'], ans:0, exp:'По умолчанию priority_queue возвращает максимум, а Дейкстре нужен минимум.' },
+      { id:5, lab:'lr1', tag:'ЛР 1 • Дейкстра', q:'Зачем строка if (d > dist[v]) continue; в версии на куче?', opts:['Защита от отрицательных весов','Отбрасывает устаревшие копии в куче (нет decrease-key)','Проверка связности'], ans:1, exp:'В STL priority_queue нельзя обновить старый ключ, поэтому старые пары лениво пропускаются.' },
+      { id:6, lab:'lr2', tag:'ЛР 2 • Эйлер', q:'В чём главное отличие модифицированного метода Эйлера от обычного?', opts:['Делает пробный полушаг в середину отрезка и берёт уточнённый наклон k2','Считает интеграл методом трапеций','Использует случайный шаг h'], ans:0, exp:'Наклон в середине (x+h/2, y+h/2·k1) даёт порядок точности O(h²) вместо O(h)!' },
+      { id:7, lab:'lr2', tag:'ЛР 2 • Эйлер', q:'Если уменьшить шаг h в 2 раза, во сколько раз упадёт ошибка модиф. Эйлера?', opts:['В 2 раза','Примерно в 4 раза (т.к. порядок O(h²))','В 8 раз'], ans:1, exp:'Так как err ≈ C·h², при h/2 ошибка падает в 2² = 4 раза!' },
+      { id:8, lab:'lr2', tag:'ЛР 2 • Эйлер', q:'Сколько раз вычисляется f(x, y) на одном шаге и какая сложность по времени?', opts:['1 раз, O(N²)','2 раза (k1 и k2), итого O(N) по времени и O(1) памяти','4 раза, O(N log N)'], ans:1, exp:'На каждом из N шагов ровно 2 вызова f(x,y) → линейное время O(N).' },
+      { id:9, lab:'lr2', tag:'ЛР 2 • C++', q:'Почему в коде пишем x = x0 + (n + 1) * h, а не x += h?', opts:['Чтобы не накапливалась ошибка округления double на множестве шагов','Потому что += не работает для double','Так быстрее процессор'], ans:0, exp:'Многократное сложение 0.2 в двоичной арифметике копит дрейф.' },
+      { id:10, lab:'lr3', tag:'ЛР 3 • Управление', q:'Какой вид принимает оптимальное управление u*(t) в твоём Варианте 3?', opts:['Синусоида','Релейное: максимум разгона (+1) до середины, затем максимум торможения (-1)','Постоянное u = 0.5'], ans:1, exp:'Для быстродействия двойного интегратора оптимально «газ в пол +1 → тормоз в пол -1», причём T* ≈ 2.0.' },
+      { id:11, lab:'lr3', tag:'ЛР 3 • Градиент', q:'Зачем нужна сопряжённая система (обратный проход p1, p2)?', opts:['Чтобы точно посчитать градиенты по всем u_k и T за один проход O(N)','Чтобы нарисовать график','Чтобы заменить цикл for'], ans:0, exp:'Как backprop в нейросетях: один проход O(N) вместо N+1 конечных разностей O(N²).' },
+      { id:12, lab:'lr3', tag:'ЛР 3 • Градиент', q:'Зачем в градиентном спуске функция clip(val, -1, 1)?', opts:['Ускоряет умножение','Проецирует управление на допустимое ограничение |u(t)| ≤ 1','Округляет числа до целых'], ans:1, exp:'Это проекционный градиентный спуск (Projected GD): шаг не имеет права нарушить |u| ≤ 1.' },
+      { id:13, lab:'lr3', tag:'ЛР 3 • Теория', q:'Зачем в функционал J добавили слагаемое регуляризации (rho/2)∫u²dt с rho=0.01?', opts:['Чтобы сделать задачу гладкой и стабилизировать градиентный спуск','Чтобы время T стало равно 10','Чтобы не использовать double'], ans:0, exp:'Чистое быстродействие (rho=0) негладкое; малая регуляризация делает градиент гладким, почти не меняя T* ≈ 2.0.' }
     ];
 
     function renderQuiz() {
+      const items = state.quizFilter === 'all' ? QUIZ : QUIZ.filter(x => x.lab === state.quizFilter);
       let score = 0;
-      QUIZ.forEach((it, i) => { if (state.quizAns[i] === it.ans) score++; });
+      QUIZ.forEach(it => { if (state.quizAns[it.id] === it.ans) score++; });
       document.getElementById('qScore').textContent = `${score} / ${QUIZ.length}`;
       const list = document.getElementById('quizList');
-      list.innerHTML = QUIZ.map((it, qi) => {
-        const ch = state.quizAns[qi];
+      list.innerHTML = items.map(it => {
+        const ch = state.quizAns[it.id];
         const opts = it.opts.map((o, oi) => {
           let cls = 'quiz-opt';
           if (ch !== undefined) {
@@ -1522,18 +1510,15 @@
             else if (oi === ch) cls += ' wrong';
             else cls += ' dim';
           }
-          return `<button class="${cls}" data-q="${qi}" data-o="${oi}">${o}</button>`;
+          return `<button class="${cls}" data-id="${it.id}" data-o="${oi}">${o}</button>`;
         }).join('');
         const exp = ch !== undefined ? `<div class="quiz-exp">${ch===it.ans?'✓ Верно! ':'✗ Не совсем. '}${it.exp}</div>` : '';
-        return `<div class="quiz-card"><div class="quiz-q">${it.q}</div>${opts}${exp}</div>`;
+        return `<div class="quiz-card"><span class="quiz-tag">${it.tag}</span><div class="quiz-q">${it.q}</div>${opts}${exp}</div>`;
       }).join('');
       list.querySelectorAll('button').forEach(b => {
         b.onclick = () => {
-          const qi = Number(b.dataset.q);
-          if (state.quizAns[qi] !== undefined) return;
-          state.quizAns[qi] = Number(b.dataset.o);
-          saveState();
-          renderQuiz();
+          state.quizAns[Number(b.dataset.id)] = Number(b.dataset.o);
+          saveState(); renderQuiz();
         };
       });
     }
@@ -1541,7 +1526,7 @@
 
     // INIT
     applyTheme();
-    switchTab('heapsort');
+    selectLab('lr1');
   </script>
 </body>
 </html>
