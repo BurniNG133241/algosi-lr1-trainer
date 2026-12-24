@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Алгосы в метро — ЛР 1, 2, 4, 3 на пальцах</title>
+<style>
+:root {
+  --bg: #0b0f17;
+  --card: #141b29;
+  --card2: #1c2538;
+  --border: #2a3650;
+  --text: #edf2ff;
+  --muted: #9aa8c7;
+  --accent: #3b82f6;
+  --green: #10b981;
+  --amber: #f59e0b;
+  --red: #ef4444;
+  --purple: #a855f7;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.48;
+  font-size: 16px;
+  padding-bottom: 84px;
+}
+header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgba(11, 15, 23, 0.94);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 12px 8px;
+}
+.top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.title { font-weight: 800; font-size: 16px; letter-spacing: -0.2px; }
+.badge-goal {
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(16, 185, 129, 0.16);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.tab {
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--muted);
+  border-radius: 10px;
+  padding: 8px 4px;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+}
+.tab span { display: block; font-size: 10px; font-weight: 500; opacity: 0.8; margin-top: 1px; }
+.tab.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: #60a5fa;
+  box-shadow: 0 4px 14px rgba(59, 130, 246, 0.35);
+}
+.tab.hot { border-color: rgba(245, 158, 11, 0.55); }
+.tab.hot.active { background: #d97706; border-color: #fbbf24; box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35); }
+
+main { padding: 12px; max-width: 680px; margin: 0 auto; }
+.panel { display: none; }
+.panel.active { display: block; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 12px;
+}
+.card h2 {
+  margin: 0 0 8px;
+  font-size: 17px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.card h3 {
+  margin: 12px 0 6px;
+  font-size: 15px;
+  color: #93c5fd;
+}
+.pill {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(59, 130, 246, 0.18);
+  color: #93c5fd;
+}
+.pill.gold { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+.pill.green { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+
+.lead {
+  background: var(--card2);
+  border-left: 3px solid var(--accent);
+  padding: 10px 12px;
+  border-radius: 8px;
+  margin: 8px 0 10px;
+  font-size: 15px;
+}
+.lead.gold { border-left-color: var(--amber); }
+.lead.green { border-left-color: var(--green); }
+
+.step-box {
+  background: #0f1522;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  margin-top: 8px;
+}
+.step-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+}
+.btn {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  flex: 1;
+}
+.btn.sec {
+  background: var(--card2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  flex: 0 0 auto;
+}
+.btn:disabled { opacity: 0.35; }
+.step-ind {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 700;
+  text-align: center;
+  min-width: 54px;
+}
+.step-text {
+  margin-top: 10px;
+  font-size: 14.5px;
+  background: rgba(59, 130, 246, 0.1);
+  border: 1px solid rgba(59, 130, 246, 0.25);
+  border-radius: 10px;
+  padding: 10px;
+}
+
+.formula {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13.5px;
+  background: #0a0e17;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 9px 10px;
+  margin: 7px 0;
+  overflow-x: auto;
+  color: #bfdbfe;
+  white-space: pre-wrap;
+}
+
+.qa {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 8px;
+  overflow: hidden;
+  background: #101624;
+}
+.qa-q {
+  width: 100%;
+  background: none;
+  border: none;
+  color: var(--text);
+  text-align: left;
+  padding: 11px 12px;
+  font-size: 14.5px;
+  font-weight: 700;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.qa-a {
+  display: none;
+  padding: 0 12px 12px;
+  font-size: 14px;
+  color: #dbe6ff;
+  border-top: 1px solid rgba(255,255,255,0.06);
+  padding-top: 9px;
+}
+.qa.open .qa-a { display: block; }
+.qa.open .qa-q { color: #93c5fd; }
+
+.quiz-q {
+  margin-bottom: 12px;
+  padding: 10px;
+  background: #0f1522;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+.quiz-q p { margin: 0 0 8px; font-weight: 700; font-size: 14.5px; }
+.opt {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: var(--card2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 9px 10px;
+  margin-bottom: 6px;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+.opt.ok { background: rgba(16, 185, 129, 0.22); border-color: var(--green); color: #a7f3d0; }
+.opt.bad { background: rgba(239, 68, 68, 0.22); border-color: var(--red); color: #fecaca; }
+.q-fb { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+.cmd {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  background: #070a10;
+  color: #34d399;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  border: 1px solid #1e3a2f;
+  margin-top: 6px;
+}
+
+svg { width: 100%; height: auto; display: block; }
+.mat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  font-family: ui-monospace, monospace;
+  font-size: 13px;
+  text-align: center;
+  margin: 6px 0;
+}
+.cell {
+  background: #172033;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 7px 2px;
+}
+.cell.hi { background: rgba(59, 130, 246, 0.28); border-color: #60a5fa; font-weight: 800; }
+.cell.zero { background: rgba(16, 185, 129, 0.2); border-color: #10b981; color: #6ee7b7; font-weight: 800; }
+.cell.diag { background: rgba(245, 158, 11, 0.22); border-color: #f59e0b; color: #fde68a; font-weight: 800; }
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(11, 15, 23, 0.96);
+  border-top: 1px solid var(--border);
+  padding: 8px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+.bottom-nav a { color: #93c5fd; text-decoration: none; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="top-row">
+    <div class="title">🚇 Алгосы в метро (Вар. 3)</div>
+    <div class="badge-goal">ЛР 1 + ЛР 2 + ЛР 4 = 65 = ЗАЧЁТ</div>
+  </div>
+  <div class="tabs">
+    <div class="tab active" data-tab="lr1">ЛР 1<span>Куча + Дейкстра</span></div>
+    <div class="tab" data-tab="lr2">ЛР 2<span>Эйлер (изи)</span></div>
+    <div class="tab hot" data-tab="lr4">ЛР 4 🔥<span>25 б. без штрафа</span></div>
+    <div class="tab" data-tab="lr3">ЛР 3<span>Тележка</span></div>
+  </div>
+</header>
+
+<main>
+
+<!-- ==================== ЛР 1 ==================== -->
+<section class="panel active" id="lr1">
+  <div class="card">
+    <h2>1. Пирамидальная сортировка <span class="pill green">Ты уже понял!</span></h2>
+    <div class="lead green">
+      <b>В двух словах:</b> в пирамиде самый большой («босс») всегда сидит в <code>A[0]</code>. Меняем <code>A[0]</code> с последним <code>A[m]</code> → отрезаем конец → функция <code>sift</code> топит маленькое число вниз, и наверх всплывает новый босс.
+    </div>
+    <h3>Сложность O-большое — наконец по-человечески!</h3>
+    <div class="qa open">
+      <button class="qa-q">Что вообще такое O(log n) и откуда оно в sift? <span>▾</span></button>
+      <div class="qa-a">
+        <b>log₂(n)</b> — это просто «сколько раз число n можно поделить на 2, пока не станет 1».<br>
+        Например, для 16 элементов: 16 → 8 → 4 → 2 → 1 (всего <b>4 этажа</b> дерева!).<br>
+        В <code>sift</code> мы на каждом шаге прыгаем вниз по дереву (<code>k = 2*k + 1</code> — индекс удваивается). Значит, максимум за <b>log₂(n)</b> шагов мы упрёмся в дно. Вот и всё: один <code>sift</code> = <b>O(log n)</b>!
+      </div>
+    </div>
+    <div class="qa">
+      <button class="qa-q">Почему вся сортировка = O(n log n)? <span>▾</span></button>
+      <div class="qa-a">
+        Во втором цикле <code>for</code> мы выкидываем по одному боссу <b>n раз</b>, и каждый раз зовём <code>sift</code> (который стоит <b>log n</b>).<br>
+        <b>n раз × log n = O(n log n)</b> — и в лучшем, и в среднем, и в худшем случае! Память <b>O(1)</b> (сортируем прямо в том же массиве).<br>
+        <i>Фраза-козырь с доски Будылиной:</i> «Построение пирамиды грубо оценивается как O(n log n), а на самом деле — O(n)».
+      </div>
+    </div>
+    <div class="cmd">./hs  →  0 0 1 2 3 4 5 5 6 6 7 8 9</div>
+  </div>
+
+  <div class="card">
+    <h2>2. Алгоритм Дейкстры (по шагам на твоём графе!)</h2>
+    <div class="lead">
+      <b>Задача:</b> найти самый короткий путь от вершины <b>0</b> до всех остальных в графе с положительными дорогами.<br>
+      <b>Идея:</b> как навигатор — сначала все расстояния = миллиард (<code>INF</code>), старт = 0. На каждом шаге берём <b>самую близкую ещё не закрытую вершину</b>, проверяем все дороги из неё: «если через меня дойти короче — обновим цифру!» (это называется <b>релаксация</b>).
+    </div>
+
+    <div class="step-box">
+      <svg id="dijk-svg" viewBox="0 0 360 205"></svg>
+      <div id="dijk-text" class="step-text"></div>
+      <div class="step-controls">
+        <button class="btn sec" id="dijk-prev">← Назад</button>
+        <div class="step-ind" id="dijk-ind">1 / 7</div>
+        <button class="btn" id="dijk-next">Следующий шаг →</button>
+      </div>
+    </div>
+
+    <h3>Коронные вопросы по Дейкстре (жми!)</h3>
+    <div class="qa">
+      <button class="qa-q">Зачем в коде ДВЕ версии Дейкстры (массив и куча)? <span>▾</span></button>
+      <div class="qa-a">
+        По твоему Заданию №3 надо сделать обе, чтобы сравнить скорость выбора ближайшей вершины:<br>
+        • <b>Через массив (<code>dijkstra_array</code>):</b> каждый раз ищем минимум простым перебором всех V вершин → V раз по V = <b>O(V²)</b>. Хорошо для плотных графов.<br>
+        • <b>Через мин-кучу (<code>priority_queue</code>):</b> минимум лежит на верхушке кучи и достаётся за log V → итого <b>O((V + E) log V)</b>. В разы быстрее на больших разреженных графах (как карты дорог)!
+      </div>
+    </div>
+    <div class="qa">
+      <button class="qa-q">Почему Дейкстра ломается при отрицательных весах? <span>▾</span></button>
+      <div class="qa-a">
+        Потому что алгоритм <b>жадный</b>: как только он «закрыл» ближайшую вершину, он уверен, что короче пути в неё уже не будет (ведь любые лишние шаги только прибавят +вес). А если есть ребро <code>-100</code>, то можно пойти в обход и внезапно уменьшить расстояние до уже закрытой вершины! (Для минусов нужен Беллман–Форд.)
+      </div>
+    </div>
+    <div class="qa">
+      <button class="qa-q">Зачем в версии с кучей строка <code>if (d > dist[v]) continue;</code>? <span>▾</span></button>
+      <div class="qa-a">
+        Стандартная <code>priority_queue</code> не умеет менять вес элемента внутри себя. Поэтому когда мы нашли путь короче, мы просто <b>докидываем новую пару</b> <code>{новый_вес, v}</code>. Старая, более длинная копия потом всплывёт сама — и эта строчка просто выкинет её как «просроченную».
+      </div>
+    </div>
+    <div class="cmd">./dk  →  0:0, 1:7, 2:9, 3:20, 4:20, 5:11</div>
+  </div>
+
+  <div class="card">
+    <h2>⚡ Мини-тест по ЛР 1</h2>
+    <div id="quiz-lr1"></div>
+  </div>
+</section>
+
+<!-- ==================== ЛР 2 ==================== -->
+<section class="panel" id="lr2">
+  <div class="card">
+    <h2>ЛР 2 — Модифицированный Эйлер <span class="pill green">Самая лёгкая!</span></h2>
+    <div class="lead green">
+      <b>Задача Варианта 3:</b> <code>y' = sin(x) - y</code>, <code>y(0) = 0</code>, на отрезке <code>[0, 2]</code> с шагом <code>h = 0.2</code> (10 шагов).<br>
+      <b>Суть на пальцах:</b> мы знаем только <i>скорость/наклон</i> <code>y'</code> в любой точке и хотим нарисовать кривую <code>y(x)</code>. Обычный Эйлер идёт весь шаг прямо по начальному наклону и улетает мимо кривой. <b>Модифицированный Эйлер</b> делает «разведку» на <b>полшага</b>, замеряет наклон <b>в середине</b> — и уже с этим точным наклоном делает полный шаг!
+    </div>
+
+    <div class="step-box">
+      <svg id="euler-svg" viewBox="0 0 360 190"></svg>
+      <div id="euler-text" class="step-text"></div>
+      <div class="step-controls">
+        <button class="btn sec" id="euler-prev">← Назад</button>
+        <div class="step-ind" id="euler-ind">1 / 4</div>
+        <button class="btn" id="euler-next">Показать шаг →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>📝 Вывод формулы — 1-в-1 как на доске Будылиной!</h2>
+    <div class="lead">
+      Запомни <b>один приём</b>: ставим базовую точку ровно <b>посередине</b> шага, раскладываем Тейлором на <code>+h/2</code> и <code>-h/2</code>, вычитаем — и всё лишнее само сокращается!
+    </div>
+    <div class="step-box">
+      <div id="proof2-formula" class="formula"></div>
+      <div id="proof2-text" class="step-text"></div>
+      <div class="step-controls">
+        <button class="btn sec" id="p2-prev">← Назад</button>
+        <div class="step-ind" id="p2-ind">1 / 5</div>
+        <button class="btn" id="p2-next">Следующая строчка →</button>
+      </div>
+    </div>
+
+    <h3>Что ещё спросит по ЛР 2</h3>
+    <div class="qa open">
+      <button class="qa-q">Точность и время работы? <span>▾</span></button>
+      <div class="qa-a">
+        • <b>Точность:</b> на одном шаге отбросили <b>O(h³)</b>. За <code>N = 2/h</code> шагов ошибки складываются: <code>N · O(h³) = O(h²)</code> (метод 2-го порядка!).<br>
+        • <b>Как доказать на опыте?</b> В программе мы уменьшили шаг <code>h</code> вдвое (<code>0.2 → 0.1 → 0.05</code>) — и ошибка упала ровно в <b>4 раза</b> (2² = 4)!<br>
+        • <b>Время работы:</b> один цикл на N шагов, внутри 5 арифметических действий → <b>O(N)</b>. Память <b>O(1)</b>.
+      </div>
+    </div>
+    <div class="qa">
+      <button class="qa-q">Откуда взялось точное решение 0.5*(sin x - cos x + e^-x)? <span>▾</span></button>
+      <div class="qa-a">
+        Обычное линейное ОДУ <code>y' + y = sin x</code>. Умножаем на <code>e^x</code>, интегрируем по частям, подставляем <code>y(0) = 0</code> → находим константу <code>C = 1/2</code>. Оно нужно только чтобы сравнить нашу численную кривую с идеалом и посчитать реальную ошибку (<code>0.00288</code> при h=0.2).
+      </div>
+    </div>
+    <div class="cmd">./euler  →  max_err = 2.88e-3, при h/2 падает в ~4 раза</div>
+  </div>
+
+  <div class="card">
+    <h2>⚡ Мини-тест по ЛР 2</h2>
+    <div id="quiz-lr2"></div>
+  </div>
+</section>
+
+<!-- ==================== ЛР 4 ==================== -->
+<section class="panel" id="lr4">
+  <div class="card">
+    <h2>ЛР 4 — QR Хаусхолдера <span class="pill gold">25 БАЛЛОВ БЕЗ ШТРАФА!</span></h2>
+    <div class="lead gold">
+      <b>Главный чит-код:</b> дедлайн 30.12 → штрафа −5 нет! Если сдаёшь ЛР 1 (20) + ЛР 2 (20) + ЛР 4 (25) = <b>65 баллов = ЗАЧЁТ АВТОМАТОМ!</b><br><br>
+      <b>Суть на пальцах:</b> мы хотим решить <code>A·x = b</code>. Для этого разбиваем матрицу <code>A = Q · R</code>, где <b>R</b> — верхнетреугольная (нули под диагональю, её решать элементарно!), а <b>Q</b> — ортогональная (её обратная равна просто транспонированной: <code>Q⁻¹ = Qᵀ</code>!).<br>
+      Как сделать нули под диагональю? На каждом шаге <code>k</code> ставим «зеркало» <code>H_k</code>, которое <b>отражает столбец ровно на первую ось</b> → всё под диагональю обнуляется!
+    </div>
+
+    <div class="step-box">
+      <div id="qr-title" style="font-weight:800;font-size:14px;margin-bottom:6px;color:#fcd34d;"></div>
+      <div id="qr-mat" class="mat-grid"></div>
+      <div id="qr-text" class="step-text"></div>
+      <div class="step-controls">
+        <button class="btn sec" id="qr-prev">← Назад</button>
+        <div class="step-ind" id="qr-ind">1 / 5</div>
+        <button class="btn" id="qr-next">Следующий шаг →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🔥 4 вопроса, которые 100% спросит Будылина по ЛР 4</h2>
+    <div class="qa open">
+      <button class="qa-q">1. Почему зеркало H = I − 2(vvᵀ)/(vᵀv) симметрично и ортогонально? <span>▾</span></button>
+      <div class="qa-a">
+        • <b>Симметричность (Hᵀ = H):</b> транспонирование матрицы <code>v·vᵀ</code> даёт её же саму.<br>
+        • <b>Ортогональность (H² = I):</b> если отразить вектор в одном и том же зеркале <b>два раза</b> — он вернётся на место! В формулах: раскрой скобки <code>(I − 2vvᵀ/vᵀv)²</code> — средний член <code>−4</code> и последний <code>+4</code> (где <code>vᵀv</code> сократится) дают ноль, остаётся просто <code>I</code>!<br>
+        • А произведение ортогональных матриц <code>Q = H₁·H₂·...·H_{n-1}</code> тоже ортогонально (<code>QᵀQ = I</code>).
+      </div>
+    </div>
+    <div class="qa">
+      <button class="qa-q">2. Зачем минус в формуле α = −sign(x₁)·‖x‖₂ ? <span>▾</span></button>
+      <div class="qa-a">
+        Мы строим вектор <code>v = x − α·e₁</code>, значит его первый элемент <code>v₁ = x₁ − α</code>.<br>
+        Если взять α с <b>противоположным</b> знаком к <code>x₁</code>, то минус на минус даст <b>плюс</b> — числа <b>сложатся</b>!<br>
+        А если бы знаки совпали, мы бы вычитали два почти равных числа → комп потерял бы точность и получил деление почти на 0 в знаменателе <code>vᵀv</code>!
+      </div>
+    </div>
+    <div class="qa">
+      <button class="qa-q">3. Как из A = Q·R найти решение СЛАУ A·x = b? <span>▾</span></button>
+      <div class="qa-a">
+        1. Подставляем <code>Q·R·x = b</code>.<br>
+        2. Умножаем слева на <code>Qᵀ</code>. Так как <code>Qᵀ·Q = I</code>, буква Q просто исчезает → остаётся треугольная система <code>R·x = Qᵀ·b</code>!<br>
+        3. Решаем её обычным <b>обратным ходом</b> снизу вверх: сначала <code>x_n = y_n / r_{nn}</code>, потом <code>x_{n-1}</code> и так до <code>x_1</code>.
+      </div>
+    </div>
+    <div class="qa">
+      <button class="qa-q">4. Когда метод применим и какая сложность? <span>▾</span></button>
+      <div class="qa-a">
+        • <b>Применимость:</b> QR-разложение существует для <b>любой</b> матрицы и не ломается как LU (зеркала не усиливают ошибки округления, <code>cond₂(H)=1</code>). Для единственного решения <code>Ax=b</code> нужно только чтобы <code>det A ≠ 0</code> (ни один диагональный элемент <code>r_ii</code> не равен 0 — в коде есть проверка!).<br>
+        • <b>Сложность:</b> <b>O((4/3)n³) = O(n³)</b> на построение Q и R (три вложенных цикла по n), и <b>O(n²)</b> на обратный ход. Память <b>O(n²)</b>.
+      </div>
+    </div>
+    <div class="cmd">./qr  →  x = [1, 2, -1, 3], невязки ~1e-16!<br>./qr -i  →  ввод любой матрицы с клавиатуры</div>
+  </div>
+
+  <div class="card">
+    <h2>⚡ Мини-тест по ЛР 4</h2>
+    <div id="quiz-lr4"></div>
+  </div>
+</section>
+
+<!-- ==================== ЛР 3 ==================== -->
+<section class="panel" id="lr3">
+  <div class="card">
+    <h2>ЛР 3 — Тележка (быстродействие) <span class="pill">На добивку</span></h2>
+    <div class="lead">
+      <b>Суть на пальцах:</b> есть тележка в точке <code>0</code> со скоростью <code>0</code>. Надо доехать в точку <code>1</code> и <b>полностью остановиться</b> (скорость <code>0</code>) за минимальное время <code>T</code>. Газ/тормоз ограничен: <code>|u| ≤ 1</code>.<br>
+      Как доехать быстрее всего? <b>Первую половину пути — газ в пол (+1), вторую половину — тормоз в пол (−1)!</b> Точное идеальное время: <code>T = 2</code>. А добавка <code>ρ = 0.01</code> («регуляризация») просто делает переключение газа на тормоз плавным, без резкого рывка.
+    </div>
+
+    <div class="step-box">
+      <svg id="cart-svg" viewBox="0 0 360 135"></svg>
+      <div id="cart-text" class="step-text"></div>
+      <div class="step-controls">
+        <button class="btn sec" id="cart-prev">← Назад</button>
+        <div class="step-ind" id="cart-ind">1 / 4</div>
+        <button class="btn" id="cart-next">Поехали →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>📝 4 вопроса с её доски по ЛР 3</h2>
+    <div class="qa open">
+      <button class="qa-q">1. Зачем в функционале Φ нужен штраф μ/2 · ((x₁(T)−1)² + x₂(T)²)? <span>▾</span></button>
+      <div class="qa-a">
+        Градиентный спуск сам по себе не знает, что в конце надо попасть ровно в <code>(1, 0)</code>. Поэтому мы добавляем огромный штраф (<code>μ = 1000</code>) за промах мимо цели — алгоритму становится «больно» промахиваться, и он сам целится в <code>(1, 0)</code>!
+      </div>
+    </div>
+    <div class="qa">
+      <button class="qa-q">2. Как считаем градиент и зачем сопряжённая система (ψ₁, ψ₂)? <span>▾</span></button>
+      <div class="qa-a">
+        Вместо того чтобы 16 раз пересчитывать траекторию, мы делаем 1 проход <b>вперёд</b> (считаем куда приехала тележка <code>x₁, x₂</code>) и 1 проход <b>назад</b> от финиша к старту (считаем «чувствительности» <code>ψ₁, ψ₂</code>). По ним мгновенно получаем точный градиент по всем <code>u_k</code> и по <code>T</code>. В программе мы сверили его с конечными разностями — совпадение до <b>4·10⁻⁸</b>!
+      </div>
+    </div>
+    <div class="qa">
+      <button class="qa-q">3. Что даёт аналитика по Эйлеру–Лагранжу (с её лекции)? <span>▾</span></button>
+      <div class="qa-a">
+        Пишем лагранжиан <code>L = (ρ/2)u² − λ₁(x₁'−x₂) − λ₂(x₂'−u)</code>.<br>
+        3 уравнения Эйлера–Лагранжа дают:<br>
+        1) <code>λ₁' = 0 ⇒ λ₁ = A</code> (константа)<br>
+        2) <code>λ₂' = −A ⇒ λ₂ = −At + B</code> (прямая!)<br>
+        3) <code>ρu + λ₂ = 0 ⇒ u(t) = (A/ρ)t − B/ρ</code> (тоже прямая!).<br>
+        С учётом потолка <code>|u| ≤ 1</code> прямая просто упирается в <code>+1</code> слева и в <code>−1</code> справа — ровно такой график и выдала наша программа!
+      </div>
+    </div>
+    <div class="qa">
+      <button class="qa-q">4. Коронный вопрос: «А что если не попадём в критерий остановки?» <span>▾</span></button>
+      <div class="qa-a">
+        Староста прямо предупредил, что это спросят! Ответ:<br>
+        1) Стоит жёсткий ограничитель <b>N_max = 300</b> итераций (бесконечного цикла не будет).<br>
+        2) Шаг <code>α</code> адаптивно дробится пополам (Армихо + Барзилай–Борвейн): если за 40 делений убывания нет — цикл тоже корректно выходит.
+      </div>
+    </div>
+    <div class="cmd">./optctrl  →  T* = 2.2336, x(T) = (0.9981, 0.0005), grad_err = 4e-8</div>
+  </div>
+</section>
+
+</main>
+
+<div class="bottom-nav">
+  <span>Папка: <b>polytech/algosi labs</b></span>
+  <a href="./index.html">Полный IDE-тренажёр →</a>
+</div>
+
+<script>
+// Tabs
+document.querySelectorAll('.tab').forEach(t => {
+  t.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+    document.getElementById(t.dataset.tab).classList.add('active');
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  });
+});
+
+// Accordions
+document.querySelectorAll('.qa-q').forEach(btn => {
+  btn.addEventListener('click', () => btn.parentElement.classList.toggle('open'));
+});
+
+// ========== 1. DIJKSTRA STEPPER (exact graph from dijkstra.cpp) ==========
+const dNodes = [
+  {id:0, x:45,  y:105},
+  {id:1, x:130, y:38},
+  {id:2, x:140, y:165},
+  {id:3, x:240, y:38},
+  {id:5, x:235, y:165},
+  {id:4, x:325, y:105},
+];
+const dEdges = [
+  [0,1,7],[0,2,9],[0,5,14],[1,2,10],[1,3,15],[2,3,11],[2,5,2],[3,4,6],[5,4,9]
+];
+const dSteps = [
+  {cur:-1, closed:[], dist:[0,'∞','∞','∞','∞','∞'], hiEdges:[], txt:'<b>Старт:</b> до вершины 0 расстояние = 0, до всех остальных = миллиард (INF). Ни одна вершина ещё не закрыта.'},
+  {cur:0, closed:[0], dist:[0,7,9,'∞','∞',14], hiEdges:[[0,1],[0,2],[0,5]], txt:'<b>Шаг 1:</b> самая близкая открытая — <b>0</b> (вес 0). Проверяем её дороги: до 1 стало <b>7</b>, до 2 стало <b>9</b>, до 5 стало <b>14</b>. Закрываем 0!'},
+  {cur:1, closed:[0,1], dist:[0,7,9,22,'∞',14], hiEdges:[[1,3]], txt:'<b>Шаг 2:</b> среди открытых {7, 9, ∞, ∞, 14} минимум у <b>1</b> (вес 7). Проверяем дороги из 1: в 2 (7+10=17 > 9, не лучше), в 3 (7+15=<b>22</b> — обновили!). Закрываем 1.'},
+  {cur:2, closed:[0,1,2], dist:[0,7,9,20,'∞',11], hiEdges:[[2,3],[2,5]], txt:'<b>Шаг 3:</b> минимум среди открытых — <b>2</b> (вес 9). Из неё: в 3 (9+11=<b>20</b> < 22 — улучшили!), в 5 (9+2=<b>11</b> < 14 — улучшили!). Закрываем 2.'},
+  {cur:5, closed:[0,1,2,5], dist:[0,7,9,20,20,11], hiEdges:[[5,4]], txt:'<b>Шаг 4:</b> минимум среди открытых — <b>5</b> (вес 11). Из неё дорога в 4: 11+9 = <b>20</b> — записали! Закрываем 5.'},
+  {cur:3, closed:[0,1,2,5,3], dist:[0,7,9,20,20,11], hiEdges:[[3,4]], txt:'<b>Шаг 5:</b> минимум — <b>3</b> (вес 20). Дорога в 4 даёт 20+6=26 > 20 — не улучшает! Закрываем 3.'},
+  {cur:4, closed:[0,1,2,5,3,4], dist:[0,7,9,20,20,11], hiEdges:[], txt:'<b>Финиш!</b> Все вершины закрыты. Кратчайшие расстояния от 0: <b>0→0:0, 0→1:7, 0→2:9, 0→3:20, 0→4:20 (0→2→5→4), 0→5:11</b>. Точь-в-точь как в <code>./dk</code>!'}
+];
+let dIdx = 0;
+function renderDijk() {
+  const s = dSteps[dIdx];
+  const pos = {}; dNodes.forEach(n => pos[n.id] = n);
+  let html = '';
+  dEdges.forEach(([u,v,w]) => {
+    const p1 = pos[u], p2 = pos[v];
+    const isHi = s.hiEdges.some(e => e[0]===u && e[1]===v);
+    const mx = (p1.x+p2.x)/2, my = (p1.y+p2.y)/2 - 5;
+    html += `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="${isHi ? '#fbbf24' : '#334155'}" stroke-width="${isHi ? 3 : 1.8}"/>`;
+    html += `<rect x="${mx-10}" y="${my-9}" width="20" height="15" rx="4" fill="#0b0f17"/>`;
+    html += `<text x="${mx}" y="${my+2}" text-anchor="middle" fill="${isHi ? '#fde68a' : '#94a3b8'}" font-size="11" font-weight="700">${w}</text>`;
+  });
+  dNodes.forEach(n => {
+    const isCur = s.cur === n.id;
+    const isCl = s.closed.includes(n.id);
+    const fill = isCur ? '#2563eb' : (isCl ? '#065f46' : '#1e293b');
+    const stroke = isCur ? '#93c5fd' : (isCl ? '#34d399' : '#475569');
+    html += `<circle cx="${n.x}" cy="${n.y}" r="18" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/>`;
+    html += `<text x="${n.x}" y="${n.y+4}" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">${n.id}</text>`;
+    const dy = n.y < 100 ? -24 : 31;
+    html += `<text x="${n.x}" y="${n.y+dy}" text-anchor="middle" fill="${isCur ? '#fde68a' : '#93c5fd'}" font-size="11.5" font-weight="800">d=${s.dist[n.id]}</text>`;
+  });
+  document.getElementById('dijk-svg').innerHTML = html;
+  document.getElementById('dijk-text').innerHTML = s.txt;
+  document.getElementById('dijk-ind').textContent = `${dIdx+1} / ${dSteps.length}`;
+  document.getElementById('dijk-prev').disabled = dIdx === 0;
+  document.getElementById('dijk-next').textContent = dIdx === dSteps.length-1 ? 'Сначала ↺' : 'Следующий шаг →';
+}
+document.getElementById('dijk-prev').onclick = () => { if (dIdx>0) { dIdx--; renderDijk(); } };
+document.getElementById('dijk-next').onclick = () => { dIdx = (dIdx+1)%dSteps.length; renderDijk(); };
+renderDijk();
+
+// ========== 2. EULER VISUAL + PROOF STEPPER ==========
+const eSteps = [
+  {step:0, txt:'<b>Старт в точке (x_n, y_n):</b> синяя дуга — настоящая кривая (мы её не знаем). Знаем только формулу наклона <code>y\' = sin(x) − y</code>.'},
+  {step:1, txt:'<b>1. Разведка на полшага:</b> считаем наклон <code>k1 = f(x_n, y_n)</code> и шагаем всего на <b>полшага h/2</b> в среднюю точку (жёлтая точка). Если бы пошли до конца по красной линии — промахнулись бы (это обычный Эйлер)!'},
+  {step:2, txt:'<b>2. Замер в середине:</b> в этой жёлтой средней точке считаем новый, более честный наклон <code>k2 = f(x_n + h/2, y_n + (h/2)·k1)</code> (зелёная стрелка).'},
+  {step:3, txt:'<b>3. Финальный шаг:</b> возвращаемся в <code>(x_n, y_n)</code> и делаем полный шаг <code>h</code> с этим средним наклоном <code>k2</code> → попадаем <b>почти точно на синюю кривую</b>! Ошибка O(h²) вместо O(h).'}
+];
+let eIdx = 0;
+function renderEuler() {
+  const s = eSteps[eIdx].step;
+  let svg = `
+    <line x1="25" y1="165" x2="340" y2="165" stroke="#334155" stroke-width="1.5"/>
+    <line x1="35" y1="15" x2="35" y2="175" stroke="#334155" stroke-width="1.5"/>
+    <path d="M 55 145 Q 190 120 315 32" fill="none" stroke="#3b82f6" stroke-width="3"/>
+    <text x="278" y="25" fill="#93c5fd" font-size="11" font-weight="700">Точная y(x)</text>
+    <line x1="55" y1="145" x2="55" y2="165" stroke="#475569" stroke-dasharray="3,3"/>
+    <text x="55" y="180" text-anchor="middle" fill="#94a3b8" font-size="11">x_n</text>
+    <line x1="185" y1="165" x2="185" y2="105" stroke="#475569" stroke-dasharray="3,3"/>
+    <text x="185" y="180" text-anchor="middle" fill="#94a3b8" font-size="11">x_n + h/2</text>
+    <line x1="315" y1="165" x2="315" y2="32" stroke="#475569" stroke-dasharray="3,3"/>
+    <text x="315" y="180" text-anchor="middle" fill="#94a3b8" font-size="11">x_{n+1}</text>
+  `;
+  if (s >= 1) {
+    svg += `<line x1="55" y1="145" x2="315" y2="95" stroke="#ef4444" stroke-width="2" stroke-dasharray="5,4"/>`;
+    svg += `<text x="255" y="116" fill="#fca5a5" font-size="10.5">обычный Эйлер (мимо!)</text>`;
+    svg += `<circle cx="185" cy="120" r="6" fill="#f59e0b" stroke="#fff" stroke-width="1.5"/>`;
+    svg += `<text x="185" y="140" text-anchor="middle" fill="#fde68a" font-size="10.5" font-weight="700">разведка (h/2)</text>`;
+  }
+  if (s >= 2) {
+    svg += `<line x1="145" y1="138" x2="225" y2="102" stroke="#10b981" stroke-width="3"/>`;
+    svg += `<text x="225" y="96" fill="#6ee7b7" font-size="11" font-weight="700">наклон k2</text>`;
+  }
+  if (s >= 3) {
+    svg += `<line x1="55" y1="145" x2="315" y2="38" stroke="#10b981" stroke-width="3"/>`;
+    svg += `<circle cx="315" cy="38" r="6.5" fill="#10b981" stroke="#fff" stroke-width="1.5"/>`;
+    svg += `<text x="275" y="57" fill="#6ee7b7" font-size="11" font-weight="800">y_{n+1} (в точку!)</text>`;
+  }
+  svg += `<circle cx="55" cy="145" r="6" fill="#60a5fa" stroke="#fff" stroke-width="1.5"/>`;
+  document.getElementById('euler-svg').innerHTML = svg;
+  document.getElementById('euler-text').innerHTML = eSteps[eIdx].txt;
+  document.getElementById('euler-ind').textContent = `${eIdx+1} / ${eSteps.length}`;
+  document.getElementById('euler-prev').disabled = eIdx === 0;
+  document.getElementById('euler-next').textContent = eIdx === eSteps.length-1 ? 'Сначала ↺' : 'Показать шаг →';
+}
+document.getElementById('euler-prev').onclick = () => { if (eIdx>0) { eIdx--; renderEuler(); } };
+document.getElementById('euler-next').onclick = () => { eIdx = (eIdx+1)%eSteps.length; renderEuler(); };
+renderEuler();
+
+const p2Steps = [
+  {f:'y = y_н + y\'(x_н)·Δx + (1/2)·y\'\'(x_н)·(Δx)² + O((Δx)³)', t:'<b>Строчка 1 (её база с доски):</b> просто общая формула Тейлора вокруг какой-то базовой точки <code>(x_н, y_н)</code>.'},
+  {f:'Базовая точка = середина: x_н = x_n + h/2\n\n(1) Вперёд (+h/2): y_{n+1} = y_{n+1/2} + y\'·(h/2) + (1/2)y\'\'·(h²/4) + O(h³)\n(2) Назад  (-h/2): y_n     = y_{n+1/2} − y\'·(h/2) + (1/2)y\'\'·(h²/4) + O(h³)', t:'<b>Строчка 2:</b> берём базовую точку ровно <b>в середине</b> шага. Делаем шаг <code>+h/2</code> вперёд и <code>−h/2</code> назад. Заметь: квадрат <code>(−h/2)²</code> всё равно с плюсом!'},
+  {f:'Вычитаем (1) − (2):\n\ny_{n+1} − y_n = h · y\'(x_n + h/2) + O(h³)', t:'<b>Строчка 3 (МАГИЯ!):</b> вычитаем нижнее из верхнего. Одинаковые <code>y_{n+1/2}</code> и одинаковые <code>(1/2)y\'\'·(h²/4)</code> <b>полностью сократились</b>! Остался только <code>h·y\'</code>!'},
+  {f:'Откуда взять y_{n+1/2}?\nБерём обычным Эйлером на полшага h/2:\n\nk1 = f(x_n, y_n)\ny_{n+1/2} = y_n + (h/2)·k1', t:'<b>Строчка 4:</b> мы знаем <code>y\' = f(x, y)</code>, но не знаем <code>y_{n+1/2}</code> в середине. Поэтому прикидываем середину обычным Эйлером на полшага!'},
+  {f:'Подставляем f(x, y) = sin(x) − y:\n\nk1 = sin(x_n) − y_n\ny_{n+1} = y_n + h · [ sin(x_n + h/2) − (y_n + (h/2)·k1) ]', t:'<b>Строчка 5 (ФИНИШ!):</b> получили точь-в-точь формулу из твоего Варианта 3! Доказано.'}
+];
+let p2Idx = 0;
+function renderP2() {
+  document.getElementById('proof2-formula').textContent = p2Steps[p2Idx].f;
+  document.getElementById('proof2-text').innerHTML = p2Steps[p2Idx].t;
+  document.getElementById('p2-ind').textContent = `${p2Idx+1} / ${p2Steps.length}`;
+  document.getElementById('p2-prev').disabled = p2Idx === 0;
+  document.getElementById('p2-next').textContent = p2Idx === p2Steps.length-1 ? 'Сначала ↺' : 'Следующая строчка →';
+}
+document.getElementById('p2-prev').onclick = () => { if (p2Idx>0) { p2Idx--; renderP2(); } };
+document.getElementById('p2-next').onclick = () => { p2Idx = (p2Idx+1)%p2Steps.length; renderP2(); };
+renderP2();
+
+// ========== 3. QR HOUSEHOLDER STEPPER ==========
+const qrSteps = [
+  {
+    title: 'Исходная матрица A (из ./qr)',
+    vals: ['2','-1','3','1', '4','2','-1','2', '-2','5','1','-3', '1','3','-2','4'],
+    cls:  ['hi','','','', 'hi','','','', 'hi','','','', 'hi','','',''],
+    txt: '<b>Старт:</b> хотим обнулить всё под диагональю. Берём 1-й столбец <code>x = (2, 4, −2, 1)</code>. Его длина специально красивая: √(4+16+4+1) = √25 = <b>5</b>!'
+  },
+  {
+    title: 'После зеркала H₁ (обнулили 1-й столбец!)',
+    vals: ['-5.00','0.20','0.40','-4.00', '0','2.69','...','...', '0','...','...','...', '0','...','...','...'],
+    cls:  ['diag','','','', 'zero','hi','','', 'zero','hi','','', 'zero','hi','',''],
+    txt: '<b>Шаг k=1:</b> α = −sign(2)·5 = <b>−5</b>. Строим вектор <code>v = x − (−5,0,0,0) = (7, 4, −2, 1)</code> и применяем зеркало <code>H₁·A</code>. Весь 1-й столбец под <code>−5</code> стал <b>нулями</b>!'
+  },
+  {
+    title: 'После зеркала H₂ (обнулили 2-й столбец!)',
+    vals: ['-5.00','0.20','0.40','-4.00', '0','-6.24','0.97','-0.13', '0','0','...','...', '0','0','...','...'],
+    cls:  ['diag','','','', 'zero','diag','','', 'zero','zero','hi','', 'zero','zero','hi',''],
+    txt: '<b>Шаг k=2:</b> первую строку больше не трогаем! Берём кусок 2-го столбца ниже диагонали, ставим зеркало <code>H₂</code> — и под <code>−6.24</code> тоже появляются <b>нули</b>!'
+  },
+  {
+    title: 'После зеркала H₃ → готова верхнетреугольная R!',
+    vals: ['-5.00','0.20','0.40','-4.00', '0','-6.24','0.97','-0.13', '0','0','-3.73','2.22', '0','0','0','3.01'],
+    cls:  ['diag','','','', 'zero','diag','','', 'zero','zero','diag','', 'zero','zero','zero','diag'],
+    txt: '<b>Шаг k=3:</b> последнее зеркало <code>H₃</code> обнуляет последний элемент под диагональю. Всё — <b>матрица R готова</b>, а произведение всех зеркал <code>Q = H₁·H₂·H₃</code>!'
+  },
+  {
+    title: 'Решение СЛАУ: R·x = Qᵀ·b (обратный ход)',
+    vals: ['x₁ = 1','x₂ = 2','x₃ = -1','x₄ = 3', '‖QR−A‖','8.9e-16','‖QᵀQ−I‖','1.1e-16', '‖Ax−b‖','1.3e-15','Время','3 мкс', 'det A≠0','r_ii≠0','QR=A','OK!'],
+    cls:  ['zero','zero','zero','zero', '','hi','','hi', '','hi','','diag', '','','','zero'],
+    txt: '<b>Финиш:</b> умножили <code>b</code> на <code>Qᵀ</code>, и с последней строки <code>3.01·x₄ = 9.03 ⇒ x₄ = 3</code> нашли все иксы снизу вверх: <b>x = [1, 2, −1, 3]</b> с точностью 10⁻¹⁶!'
+  }
+];
+let qrIdx = 0;
+function renderQR() {
+  const s = qrSteps[qrIdx];
+  document.getElementById('qr-title').textContent = s.title;
+  document.getElementById('qr-mat').innerHTML = s.vals.map((v,i) => `<div class="cell ${s.cls[i]}">${v}</div>`).join('');
+  document.getElementById('qr-text').innerHTML = s.txt;
+  document.getElementById('qr-ind').textContent = `${qrIdx+1} / ${qrSteps.length}`;
+  document.getElementById('qr-prev').disabled = qrIdx === 0;
+  document.getElementById('qr-next').textContent = qrIdx === qrSteps.length-1 ? 'Сначала ↺' : 'Следующий шаг →';
+}
+document.getElementById('qr-prev').onclick = () => { if (qrIdx>0) { qrIdx--; renderQR(); } };
+document.getElementById('qr-next').onclick = () => { qrIdx = (qrIdx+1)%qrSteps.length; renderQR(); };
+renderQR();
+
+// ========== 4. CART STEPPER (LR 3) ==========
+const cSteps = [
+  {x:45, u:'+1.0 (ГАЗ В ПОЛ!)', col:'#10b981', v:'0 → растёт', txt:'<b>Старт (t = 0):</b> тележка стоит в <code>x₁ = 0</code> со скоростью <code>x₂ = 0</code>. Давим газ в пол <code>u = +1</code>.'},
+  {x:145, u:'+0.5 → 0 (плавный переход)', col:'#f59e0b', v:'максимум ~0.68', txt:'<b>Середина пути (t ≈ T/2):</b> тележка набрала максимальную скорость. Из-за регуляризации (<code>ρ = 0.01</code>) управление плавно спускается по прямой через 0.'},
+  {x:255, u:'−1.0 (ТОРМОЗ В ПОЛ!)', col:'#ef4444', v:'падает → 0', txt:'<b>Вторая половина:</b> давим тормоз в пол <code>u = −1</code>, чтобы погасить всю скорость точно к финишу!'},
+  {x:310, u:'Финиш! T* = 2.23', col:'#3b82f6', v:'0.0005 (стоп!)', txt:'<b>Финиш:</b> тележка остановилась в точке <code>x₁ = 0.9981</code> со скоростью <code>x₂ = 0.0005</code>. Идеальное время без ρ равно 2.0.'}
+];
+let cIdx = 0;
+function renderCart() {
+  const s = cSteps[cIdx];
+  document.getElementById('cart-svg').innerHTML = `
+    <line x1="30" y1="95" x2="330" y2="95" stroke="#475569" stroke-width="3"/>
+    <circle cx="45" cy="95" r="5" fill="#94a3b8"/><text x="45" y="116" text-anchor="middle" fill="#94a3b8" font-size="11">x=0</text>
+    <circle cx="310" cy="95" r="6" fill="#10b981"/><text x="310" y="116" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="800">цель x=1</text>
+    <rect x="${s.x-22}" y="58" width="44" height="24" rx="6" fill="${s.col}" stroke="#fff" stroke-width="1.5"/>
+    <circle cx="${s.x-12}" cy="86" r="6" fill="#0b0f17" stroke="#cbd5e1" stroke-width="2"/>
+    <circle cx="${s.x+12}" cy="86" r="6" fill="#0b0f17" stroke="#cbd5e1" stroke-width="2"/>
+    <text x="180" y="22" text-anchor="middle" fill="${s.col}" font-size="13" font-weight="800">u = ${s.u}</text>
+    <text x="180" y="40" text-anchor="middle" fill="#94a3b8" font-size="11.5">Скорость x₂: ${s.v}</text>
+  `;
+  document.getElementById('cart-text').innerHTML = s.txt;
+  document.getElementById('cart-ind').textContent = `${cIdx+1} / ${cSteps.length}`;
+  document.getElementById('cart-prev').disabled = cIdx === 0;
+  document.getElementById('cart-next').textContent = cIdx === cSteps.length-1 ? 'Сначала ↺' : 'Поехали →';
+}
+document.getElementById('cart-prev').onclick = () => { if (cIdx>0) { cIdx--; renderCart(); } };
+document.getElementById('cart-next').onclick = () => { cIdx = (cIdx+1)%cSteps.length; renderCart(); };
+renderCart();
+
+// ========== QUIZZES ==========
+const quizzes = {
+  'quiz-lr1': [
+    {q:'Какая сложность у пирамидальной сортировки в худшем случае?', opts:['O(n²)','O(n log n)','O(n)'], ok:1, fb:'Всегда O(n log n) — n раз выкидываем босса и чиним кучу за log n.'},
+    {q:'Почему Дейкстра не работает с отрицательными рёбрами?', opts:['Не хватает памяти','Жадный алгоритм уже закрыл вершину и не пересмотрит её','Ломается swap'], ok:1, fb:'Верно! Закрытую вершину Дейкстра больше не открывает.'},
+    {q:'Какая сложность Дейкстры с массивом и с кучей?', opts:['O(V²) и O((V+E) log V)','Обе O(V)','O(V³) и O(V²)'], ok:0, fb:'Массив ищет минимум перебором за V (итого V²), куча — за log V!'}
+  ],
+  'quiz-lr2': [
+    {q:'Как на доске Будылиной выводится модифицированный Эйлер?', opts:['Интегрируем по частям','Тейлор из середины на +h/2 и −h/2, потом вычитаем','Решаем матрицу A·x=b'], ok:1, fb:'Точно! При вычитании y_{n+1/2} и y\'\' взаимно уничтожаются.'},
+    {q:'Во сколько раз упадёт ошибка, если уменьшить шаг h в 2 раза?', opts:['В 2 раза','В 4 раза (метод O(h²))','В 8 раз'], ok:1, fb:'Порядок точности O(h²), поэтому 2² = 4 раза!'}
+  ],
+  'quiz-lr4': [
+    {q:'Чему равно произведение H_k · H_k для матрицы отражения Хаусхолдера?', opts:['Нулевой матрице 0','Единичной матрице I (отразили дважды!)','Матрице R'], ok:1, fb:'Дважды отразили в одном зеркале — вектор вернулся на место: H² = I!'},
+    {q:'Зачем знак минус в α = −sign(x₁)·‖x‖₂ ?', opts:['Для красоты','Чтобы в v₁ = x₁ − α числа складывались и не терялась точность','Чтобы сделать матрицу симметричной'], ok:1, fb:'Именно! Исключаем вычитание близких чисел и деление на ~0.'},
+    {q:'Как решаем Ax = b, когда уже нашли Q и R?', opts:['Считаем R·x = Qᵀ·b обратным ходом','Ищем обратную матрицу A⁻¹','Запускаем Дейкстру'], ok:0, fb:'Умножаем QRx = b слева на Qᵀ → Q исчезает, остаётся треугольная Rx = Qᵀb!'}
+  ]
+};
+Object.entries(quizzes).forEach(([id, list]) => {
+  const wrap = document.getElementById(id);
+  list.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'quiz-q';
+    div.innerHTML = `<p>${item.q}</p>` + item.opts.map((o,i) => `<button class="opt" data-i="${i}">${o}</button>`).join('') + `<div class="q-fb"></div>`;
+    div.querySelectorAll('.opt').forEach(btn => {
+      btn.onclick = () => {
+        const chosen = Number(btn.dataset.i);
+        div.querySelectorAll('.opt').forEach(b => b.classList.remove('ok','bad'));
+        if (chosen === item.ok) {
+          btn.classList.add('ok');
+          div.querySelector('.q-fb').textContent = '✅ ' + item.fb;
+        } else {
+          btn.classList.add('bad');
+          div.querySelectorAll('.opt')[item.ok].classList.add('ok');
+          div.querySelector('.q-fb').textContent = '❌ ' + item.fb;
+        }
+      };
+    });
+    wrap.appendChild(div);
+  });
+});
+</script>
+</body>
+</html>
